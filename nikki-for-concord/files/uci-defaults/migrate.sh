@@ -119,7 +119,7 @@ section_routing=$(uci -q get nikki-for-concord.routing); [ -z "$section_routing"
 	uci set nikki-for-concord.routing.tproxy_route_table=180
 	uci set nikki-for-concord.routing.tun_route_table=181
 	uci set nikki-for-concord.routing.cgroup_id=0x12061207
-	uci set nikki-for-concord.routing.cgroup_name=nikki_concord
+	uci set nikki-for-concord.routing.cgroup_name=nikki-for-concord
 }
 
 proxy_tun_timeout=$(uci -q get nikki-for-concord.proxy.tun_timeout); [ -z "$proxy_tun_timeout" ] && uci set nikki-for-concord.proxy.tun_timeout=30

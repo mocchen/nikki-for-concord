@@ -336,7 +336,7 @@ service_started() {
 	config_get tproxy_route_table "routing" "tproxy_route_table" "180"
 	config_get tun_route_table "routing" "tun_route_table" "181"
 	config_get cgroup_id "routing" "cgroup_id" "0x12061207"
-	config_get cgroup_name "routing" "cgroup_name" "nikki_concord"
+	config_get cgroup_name "routing" "cgroup_name" "nikki-for-concord"
 	config_get dummy_device "routing" "dummy_device" "nikki-c-dummy"
 	# prepare config
 	local tproxy_enable; tproxy_enable=0

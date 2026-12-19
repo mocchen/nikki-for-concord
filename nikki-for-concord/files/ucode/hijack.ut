@@ -135,7 +135,7 @@
 	const proxy_udp_dport = split((uci.get('nikki-for-concord', 'proxy', 'proxy_udp_dport') ?? '0-65535'), ' ');
 
 	const cgroup_id = uci.get('nikki-for-concord', 'routing', 'cgroup_id') ?? '0x12061207';
-	const cgroup_name = uci.get('nikki-for-concord', 'routing', 'cgroup_name') ?? 'nikki_concord';
+	const cgroup_name = uci.get('nikki-for-concord', 'routing', 'cgroup_name') ?? 'nikki-for-concord';
 	const tproxy_fw_mark = uci.get('nikki-for-concord', 'routing', 'tproxy_fw_mark') ?? '0x88';
 	const tproxy_fw_mask = uci.get('nikki-for-concord', 'routing', 'tproxy_fw_mask') ?? '0xFF';
 	const tproxy_fw_umask = fw4.hex(~tproxy_fw_mask & 0xFFFFFFFF);
