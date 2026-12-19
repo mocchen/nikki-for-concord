@@ -24,10 +24,20 @@ const methods = {
 				}
 			}
 			let core = '';
-			process = popen('mihomo -v | grep Mihomo | cut -d " " -f 3');
-			if (process) {
-				core = trim(process.read('all'));
-				process.close();
+			const profile = load_profile();
+			const api_listen = profile['external-controller'];
+			const api_secret = profile['secret'];
+			if (api_listen) {
+				const bearer = api_secret ? `--oauth2-bearer ${shellquote(api_secret)}` : '';
+				process = popen(`curl --noproxy '*' --silent --max-time 2 ${bearer} ${shellquote(`http://${api_listen}/version`)}`);
+				if (process) {
+					const output = trim(process.read('all'));
+					process.close();
+					if (output) {
+						const result = json(output);
+						core = result?.version ?? '';
+					}
+				}
 			}
 			return { app: app, core: core };
 		}
@@ -74,15 +84,14 @@ const methods = {
 
 			const profile = load_profile();
 			const api_listen = profile['external-controller'];
-			const api_tls_listen = profile['external-controller-tls'];
 			const api_secret = profile['secret'];
-			if (!api_listen && !api_tls_listen) {
+			if (!api_listen) {
 				return result;
 			}
 
-			const protocol = api_tls_listen ? 'https' : 'http';
+			const protocol = 'http';
 
-			const url = (api_tls_listen ?? api_listen) + path;
+			const url = api_listen + path;
 
 			const process = popen(`curl --proto-default ${shellquote(protocol)} --insecure --request ${shellquote(method)} --oauth2-bearer ${shellquote(api_secret)} --url-query ${shellquote(query)} --data ${shellquote(body)} ${shellquote(url)}`);
 			if (process) {

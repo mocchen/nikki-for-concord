@@ -1,8 +1,8 @@
 # Mixin File
-# You can set any mihomo profile's config at here, it will mixin to the profile.
+# You can set any Concord profile's config here; it will be mixed into the profile.
 # Mixin file have lower priority than the LuCI mixin options.
 #
-# Mihomo's Wiki: https://wiki.metacubex.one
+# Concord compatibility: https://github.com/nikkinikki-org/OpenWrt-nikki
 #
 # For example:
 #

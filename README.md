@@ -1,89 +1,73 @@
-![GitHub License](https://img.shields.io/github/license/nikkinikki-org/OpenWrt-nikki?style=for-the-badge&logo=github) ![GitHub Tag](https://img.shields.io/github/v/release/nikkinikki-org/OpenWrt-nikki?style=for-the-badge&logo=github) ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/nikkinikki-org/OpenWrt-nikki/total?style=for-the-badge&logo=github) ![GitHub Repo stars](https://img.shields.io/github/stars/nikkinikki-org/OpenWrt-nikki?style=for-the-badge&logo=github) [![Telegram](https://img.shields.io/badge/Telegram-gray?style=for-the-badge&logo=telegram)](https://t.me/nikkinikki_org)
-
 English | [中文](README.zh.md)
 
-# Nikki
+# Nikki for Concord
 
-Transparent Proxy with Mihomo on OpenWrt.
+A Concord-only fork of [Nikki](https://github.com/nikkinikki-org/OpenWrt-nikki): transparent proxy management for OpenWrt with Concord as the proxy core.
+
+The firewall, access control, profile/subscription management, mixin and LuCI pages come from Nikki. The Mihomo core packages and Mihomo-only options have been removed.
 
 ## Prerequisites
 
 - OpenWrt >= 24.10
 - Linux Kernel >= 5.13
 - firewall4
+- A Concord binary built for the router's architecture. This repository does not contain a Concord core package yet.
 
-## Feature
+## Configure Concord
 
-- Transparent Proxy (Redirect/TPROXY/TUN, IPv4 and/or IPv6)
-- Access Control
-- Profile Mixin
-- Profile Editor
-- Scheduled Restart
+The core subcommands used by Nikki are:
 
-## Install & Update
-
-### A. Install From Feed (Recommended)
-
-1. Add Feed
-
-```shell
-# only needs to be run once
-wget -O - https://github.com/nikkinikki-org/OpenWrt-nikki/raw/refs/heads/main/feed.sh | ash
+```sh
+concord -t -c /etc/nikki/run/config.yaml
+concord run -d <core_home>
+# or, when core_home is not /etc/nikki/run:
+concord run -d <core_home> -c /etc/nikki/run/config.yaml
 ```
 
-2. Install
+The defaults are:
 
-```shell
-# you can install from shell or `Software` menu in LuCI
-# for opkg
-opkg install nikki
-opkg install luci-app-nikki
-opkg install luci-i18n-nikki-zh-cn
-# for apk
-apk add nikki
-apk add luci-app-nikki
-apk add luci-i18n-nikki-zh-cn
+```text
+nikki.config.core_binary=/usr/bin/concord
+nikki.config.core_home=/etc/nikki/run
 ```
 
-### B. Install From Release
+Change them in LuCI under **Nikki -> App Config**, or with UCI:
 
-```shell
-wget -O - https://github.com/nikkinikki-org/OpenWrt-nikki/raw/refs/heads/main/install.sh | ash
+```sh
+uci set nikki.config.core_binary='/path/to/concord'
+uci set nikki.config.core_home='/path/to/concord-home'
+uci commit nikki
 ```
 
-## Uninstall & Reset
+If `core_home` differs from `/etc/nikki/run`, missing files in the run directory (`GeoSite.dat`, GeoIP databases, `rules/` and `providers/`) are copied to the core home before start. Existing files in the core home are kept. The core home must be a persistent directory writable by root.
 
-```shell
-wget -O - https://github.com/nikkinikki-org/OpenWrt-nikki/raw/refs/heads/main/uninstall.sh | ash
-```
+## Dashboard
 
-## How To Use
+Concord does not serve Mihomo's `/ui/` or `/upgrade/ui` endpoints. The **Open Dashboard** button opens `/dashboard/` on the router's web server and passes the controller address in the `api` query parameter. Deploy the dashboard under `/www/dashboard/`. The **Update Dashboard** button was removed.
 
-See [Wiki](https://github.com/nikkinikki-org/OpenWrt-nikki/wiki)
+## Differences from upstream Nikki
 
-## How does it work
+- The `mihomo-meta` and `mihomo-alpha` packages were removed; Nikki depends on an externally supplied Concord binary.
+- API TLS (`external-controller-tls`, `tls`) and Mihomo's external UI settings are not available.
+- Go runtime options (`GOMAXPROCS`, `GOMEMLIMIT`, `SAFE_PATHS`, `QUIC_GO_DISABLE_*`, `SKIP_SYSTEM_IPV6_CHECK`) were removed.
+- `GeoIP.dat` / DAT mode is not used; GeoIP uses MMDB (`geoip.metadb` / `Country.mmdb`).
+- `tun.stack`, `tun.gso` and `tun.gso-max-size` are not emitted; Concord uses its own TUN stack.
+- Rule providers use the `size-limit` key.
 
-1. Mixin and Update profile.
-2. Run mihomo.
-3. Set scheduled restart.
-4. Set ip rule/route
-5. Generate nftables and apply it.
+## Build
 
-Note that the steps above may change base on config.
-
-## Compilation
-
-```shell
-# add feed
-echo "src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main" >> "feeds.conf.default"
-# update & install feeds
+```sh
+# add this fork as a feed, for example:
+# src-git nikki https://github.com/<your-fork>/OpenWrt-nikki.git;concord
 ./scripts/feeds update -a
 ./scripts/feeds install -a
-# make package
-make package/luci-app-nikki/compile
+make package/nikki/compile V=s
+make package/luci-app-nikki/compile V=s
 ```
 
-The package files will be found under `bin/packages/your_architecture/nikki`.
+The packages are written under `bin/packages/your_architecture/nikki`.
+
+Install `nikki`, `luci-app-nikki` and optionally `luci-i18n-nikki-zh-cn`, then copy or install the Concord binary and set `core_binary` / `core_home`.
 
 ## Dependencies
 
@@ -98,11 +82,10 @@ The package files will be found under `bin/packages/your_architecture/nikki`.
 - kmod-tun
 - kmod-dummy
 
-## Contributors
+## License and credits
 
-[![Contributors](https://contrib.rocks/image?repo=nikkinikki-org/OpenWrt-nikki)](https://github.com/nikkinikki-org/OpenWrt-nikki/graphs/contributors)
+Nikki is licensed under GPL-3.0-or-later. This fork keeps the upstream history and credits:
 
-## Special Thanks
-
+- [nikkinikki-org/OpenWrt-nikki](https://github.com/nikkinikki-org/OpenWrt-nikki)
 - [@ApoisL](https://github.com/apoiston)
 - [@xishang0128](https://github.com/xishang0128)

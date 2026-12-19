@@ -137,11 +137,19 @@ msgstr "清空日志"
 msgid "Commonly Used Port"
 msgstr "常用端口"
 
+#: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:121
+msgid "Core Binary"
+msgstr "核心程序"
+
+#: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:125
+msgid "Core Home"
+msgstr "核心数据目录"
+
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/log.js:87
 msgid "Core Log"
 msgstr "核心日志"
 
-#: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:125
+#: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:118
 msgid "Core Only"
 msgstr "仅核心"
 
@@ -981,8 +989,8 @@ msgid "Total"
 msgstr "总量"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:38
-msgid "Transparent Proxy with Mihomo on OpenWrt."
-msgstr "在 OpenWrt 上使用 Mihomo 进行透明代理。"
+msgid "Transparent Proxy with Concord on OpenWrt."
+msgstr "在 OpenWrt 上使用 Concord 进行透明代理。"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:347
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:481

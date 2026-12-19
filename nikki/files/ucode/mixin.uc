@@ -26,15 +26,7 @@ config['disable-keep-alive'] = uci_bool(uci.get('nikki', 'mixin', 'disable_tcp_k
 config['keep-alive-idle'] = uci_int(uci.get('nikki', 'mixin', 'tcp_keep_alive_idle'));
 config['keep-alive-interval'] = uci_int(uci.get('nikki', 'mixin', 'tcp_keep_alive_interval'));
 
-config['external-ui'] = uci.get('nikki', 'mixin', 'ui_path');
-config['external-ui-name'] = uci.get('nikki', 'mixin', 'ui_name');
-config['external-ui-url'] = uci.get('nikki', 'mixin', 'ui_url');
 config['external-controller'] = uci.get('nikki', 'mixin', 'api_listen');
-config['external-controller-tls'] = uci.get('nikki', 'mixin', 'api_tls_listen');
-config['tls'] = {};
-config['tls']['certificate'] = uci.get('nikki', 'mixin', 'api_tls_cert');
-config['tls']['private-key'] = uci.get('nikki', 'mixin', 'api_tls_key');
-config['tls']['ech-key'] = uci.get('nikki', 'mixin', 'api_tls_ech_key');
 config['secret'] = uci.get('nikki', 'mixin', 'api_secret');
 
 config['allow-lan'] = uci_bool(uci.get('nikki', 'mixin', 'allow_lan'));
@@ -57,10 +49,7 @@ if (uci_bool(uci.get('nikki', 'mixin', 'authentication'))) {
 config['tun'] = {};
 config['tun']['enable'] = uci_bool(uci.get('nikki', 'mixin', 'tun_enabled'));
 config['tun']['device'] = uci.get('nikki', 'mixin', 'tun_device');
-config['tun']['stack'] = uci.get('nikki', 'mixin', 'tun_stack');
 config['tun']['mtu'] = uci_int(uci.get('nikki', 'mixin', 'tun_mtu'));
-config['tun']['gso'] = uci_bool(uci.get('nikki', 'mixin', 'tun_gso'));
-config['tun']['gso-max-size'] = uci_int(uci.get('nikki', 'mixin', 'tun_gso_max_size'));
 if (uci_bool(uci.get('nikki', 'mixin', 'tun_dns_hijack'))) {
 	config['tun']['dns-hijack'] = uci_array(uci.get('nikki', 'mixin', 'tun_dns_hijacks'));
 }
@@ -164,7 +153,7 @@ if (uci_bool(uci.get('nikki', 'mixin', 'rule_provider'))) {
 				type: section.type,
 				url: section.url,
 				proxy: section.node,
-				size_limit: section.file_size_limit,
+				'size-limit': section.file_size_limit,
 				format: section.file_format,
 				behavior: section.behavior,
 				interval: section.update_interval,
@@ -190,13 +179,9 @@ if (uci_bool(uci.get('nikki', 'mixin', 'rule'))) {
 	})
 }
 
-const geoip_format = uci.get('nikki', 'mixin', 'geoip_format');
-config['geodata-mode'] = geoip_format == null ? null : geoip_format == 'dat';
-config['geodata-loader'] = uci.get('nikki', 'mixin', 'geodata_loader');
 config['geox-url'] = {};
 config['geox-url']['geosite'] = uci.get('nikki', 'mixin', 'geosite_url');
 config['geox-url']['mmdb'] = uci.get('nikki', 'mixin', 'geoip_mmdb_url');
-config['geox-url']['geoip'] = uci.get('nikki', 'mixin', 'geoip_dat_url');
 config['geox-url']['asn'] = uci.get('nikki', 'mixin', 'geoip_asn_url');
 config['geo-auto-update'] = uci_bool(uci.get('nikki', 'mixin', 'geox_auto_update'));
 config['geo-update-interval'] = uci_int(uci.get('nikki', 'mixin', 'geox_update_interval'));
