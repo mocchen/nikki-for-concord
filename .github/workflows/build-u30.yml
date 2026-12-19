@@ -3,10 +3,18 @@ name: build-u30
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: build-u30-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: aarch64_generic-openwrt-25.12
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - name: checkout
         uses: actions/checkout@v6
@@ -18,9 +26,11 @@ jobs:
           FEEDNAME: nikki
           PACKAGES: nikki-for-concord luci-app-nikki-for-concord
           NO_REFRESH_CHECK: true
+          NO_SHFMT_CHECK: true
 
       - name: upload
         uses: actions/upload-artifact@v7
         with:
           name: nikki-for-concord-u30-aarch64_generic-openwrt-25.12
           path: bin/packages/aarch64_generic/nikki
+          if-no-files-found: error
