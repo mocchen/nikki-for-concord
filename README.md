@@ -28,6 +28,8 @@ uci commit nikki-for-concord
 /etc/init.d/nikki-for-concord restart
 ```
 
+`libconcord_tsnet.so` 是可选的 Tailscale 组件，普通 `cargo build` 只会把它生成到 `target/.../build/concord-tsnet-*/out/`，不会自动复制到 `concord` 同目录。需要 Tailscale 时，请用 `cargo xtask dist --target <triple> --out <dir>` 构建完整发行目录，或把构建目录里的该文件复制到 `concord` 旁边。编译时缺少适配的 Go 工具链或 C 编译器/cgo 时，构建脚本会跳过它，只打印 warning；可设置 `CONCORD_TSNET_REQUIRED=1` 强制要求生成。不使用 `mesh.tailscale` 时不需要该库。
+
 ## 环境要求
 
 - OpenWrt >= 24.10

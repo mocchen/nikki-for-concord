@@ -28,6 +28,8 @@ uci commit nikki-for-concord
 /etc/init.d/nikki-for-concord restart
 ```
 
+`libconcord_tsnet.so` is the optional Tailscale component. A plain `cargo build` only builds it into `target/.../build/concord-tsnet-*/out/`; it is not copied next to the `concord` binary automatically. If you need Tailscale, use `cargo xtask dist --target <triple> --out <dir>` to produce the complete distribution directory, or copy that library beside `concord`. When a suitable Go toolchain or C compiler/cgo is missing, the build script skips the library with a warning only; set `CONCORD_TSNET_REQUIRED=1` to make that a failure. The library is not needed unless the profile uses `mesh.tailscale`.
+
 ## Prerequisites
 
 - OpenWrt >= 24.10
