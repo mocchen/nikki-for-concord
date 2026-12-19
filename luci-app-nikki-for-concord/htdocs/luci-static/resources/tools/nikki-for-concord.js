@@ -139,7 +139,17 @@ return baseclass.extend({
     },
 
     openDashboard: async function () {
+        const profile = await callNikkiProfile({
+            'external-controller': null
+        });
+        const apiListen = profile['external-controller'];
+        if (!apiListen) {
+            return Promise.reject('API has not been configured');
+        }
+
+        const port = apiListen.substring(apiListen.lastIndexOf(':') + 1);
         const url = new URL(dashboardPath, window.location.origin);
+        url.searchParams.set('api', `http://${window.location.hostname}:${port}`);
         setTimeout(function () { window.open(url.toString(), '_blank') }, 0);
 
         return Promise.resolve();
