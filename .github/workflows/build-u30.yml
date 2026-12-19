@@ -23,7 +23,7 @@ jobs:
         env:
           ARCH: aarch64_generic-openwrt-25.12
           FEEDNAME: nikki
-          PACKAGES: nikki luci-app-nikki luci-i18n-nikki-zh-cn
+          PACKAGES: nikki luci-app-nikki
           NO_REFRESH_CHECK: true
 
       - name: upload
