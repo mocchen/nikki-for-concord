@@ -1,6 +1,0 @@
-﻿Target: aarch64_generic (OpenWrt 25.12.5, armsr/armv8)
-Source: https://github.com/mocchen/nikki-for-concord branch concord, commit 7d1a93d
-Built: 2026-12-20 on 87.76.150.162:21413
-
-Note: this build used a temporary dependency-light Makefile on the build host to avoid compiling the whole dependency tree.
-The u30 router already has the dependencies from the installed upstream Nikki. The GitHub source tree keeps the original DEPENDS metadata.
