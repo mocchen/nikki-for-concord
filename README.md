@@ -67,7 +67,7 @@ uci commit nikki-for-concord
 
 ## Dashboard
 
-Concord 不提供 Mihomo 的 `/ui/` 和 `/upgrade/ui`。**打开面板** 按钮会打开路由器 Web 服务的 `/dashboard/`，并通过 `api` 查询参数传入控制器地址（同时附带当前配置的 `secret` 参数）。当前自定义 Dashboard 不读取 URL 中的 `secret`，需要在面板连接设置中填写或使用已保存的密钥。请将面板部署到 `/www/dashboard/`。**更新面板** 按钮已移除。
+Concord 不提供 Mihomo 的 `/ui/` 和 `/upgrade/ui`。**打开面板** 按钮会打开路由器 Web 服务的 `/dashboard/`，只通过 `api` 查询参数传入控制器地址；密钥不会出现在 URL 中。请将面板部署到 `/www/dashboard/`，在面板连接设置中填写或使用已保存的密钥。**更新面板** 按钮已移除。
 
 ## 与上游 Nikki 的差异
 

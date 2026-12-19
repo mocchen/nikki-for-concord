@@ -140,8 +140,7 @@ return baseclass.extend({
 
     openDashboard: async function () {
         const profile = await callNikkiProfile({
-            'external-controller': null,
-            'secret': null
+            'external-controller': null
         });
         const apiListen = profile['external-controller'];
         if (!apiListen) {
@@ -151,9 +150,6 @@ return baseclass.extend({
         const port = apiListen.substring(apiListen.lastIndexOf(':') + 1);
         const url = new URL(dashboardPath, window.location.origin);
         url.searchParams.set('api', `http://${window.location.hostname}:${port}`);
-        if (profile['secret']) {
-            url.searchParams.set('secret', profile['secret']);
-        }
 
         setTimeout(function () { window.open(url.toString(), '_blank') }, 0);
 
