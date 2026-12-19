@@ -6,9 +6,14 @@
 
 防火墙、访问控制、订阅/profile、mixin 和 LuCI 页面来自 Nikki；移除了 Mihomo 核心包和 Mihomo 专用选项。包名、UCI、服务名、配置目录和 LuCI 路径均已改为 `nikki-for-concord`，可和原版 Nikki 同时安装。
 
+## 下载地址
+
+- Concord 核心：[https://github.com/mocchen/concord/releases](https://github.com/mocchen/concord/releases)
+- Dashboard 控制面板：[https://github.com/mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard)
+
 ## 核心需要手动准备（不会自动下载）
 
-`nikki-for-concord` 软件包**只包含 OpenWrt 管理脚本和 LuCI 页面，不包含 Concord 核心二进制，也不会自动下载或安装内核**。它不像原版 Nikki 那样通过依赖安装 mihomo。
+`nikki-for-concord` 软件包**只包含 OpenWrt 管理脚本和 LuCI 页面，不包含 Concord 核心二进制，也不会自动下载或安装内核**。它不像原版 Nikki 那样通过依赖安装 mihomo。请从上面的 [Concord Releases](https://github.com/mocchen/concord/releases) 下载适合路由器架构的版本。
 
 安装软件包后，必须把 `core_binary` 指向一个与路由器架构匹配、具有可执行权限的 Concord 二进制。默认路径 `/usr/bin/concord` 不存在时，启动日志会显示 `Core is not executable.`，然后退出。
 
@@ -67,7 +72,7 @@ uci commit nikki-for-concord
 
 ## Dashboard
 
-Concord 不提供 Mihomo 的 `/ui/` 和 `/upgrade/ui`。**打开面板** 按钮会打开路由器 Web 服务的 `/dashboard`，并只附带根据当前访问地址生成的 `api` 查询参数（例如 `http://<路由器地址>:9090`），不会附带 `secret`。这样无论通过哪个 IP 或主机名访问 OpenWrt 都能自动带上对应的控制器地址。请将面板部署到 `/www/dashboard/`，首次使用或密钥变化时在面板连接设置中填写密钥。**更新面板** 按钮已移除。
+Concord 不提供 Mihomo 的 `/ui/` 和 `/upgrade/ui`。**打开面板** 按钮会打开路由器 Web 服务的 `/dashboard`，并只附带根据当前访问地址生成的 `api` 查询参数（例如 `http://<路由器地址>:9090`），不会附带 `secret`。这样无论通过哪个 IP 或主机名访问 OpenWrt 都能自动带上对应的控制器地址。Dashboard 的源码和文件从 [mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard) 获取，部署到 `/www/dashboard/`；首次使用或密钥变化时在面板连接设置中填写密钥。**更新面板** 按钮已移除。
 
 ## 与上游 Nikki 的差异
 

@@ -6,9 +6,14 @@ A Concord-only fork of [Nikki](https://github.com/nikkinikki-org/OpenWrt-nikki):
 
 The firewall, access control, profile/subscription management, mixin and LuCI pages come from Nikki. The Mihomo core packages and Mihomo-only options have been removed. The package, UCI, service, config directory and LuCI namespaces all use `nikki-for-concord`, so it can be installed alongside upstream Nikki.
 
+## Downloads
+
+- Concord core: [https://github.com/mocchen/concord/releases](https://github.com/mocchen/concord/releases)
+- Dashboard: [https://github.com/mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard)
+
 ## The core is not included and is not downloaded
 
-The `nikki-for-concord` package **only contains the OpenWrt management scripts and LuCI pages**. It does not contain a Concord binary and does not download or install a core automatically. Unlike upstream Nikki, it does not pull mihomo as a dependency.
+The `nikki-for-concord` package **only contains the OpenWrt management scripts and LuCI pages**. It does not contain a Concord binary and does not download or install a core automatically. Unlike upstream Nikki, it does not pull mihomo as a dependency. Download the build for your router architecture from the [Concord Releases](https://github.com/mocchen/concord/releases) link above.
 
 After installing the packages, set `core_binary` to a Concord binary that matches the router architecture and is executable. If the default `/usr/bin/concord` does not exist, startup logs `Core is not executable.` and exits.
 
@@ -67,7 +72,7 @@ If `core_home` differs from `/etc/nikki-for-concord/run`, missing files in the r
 
 ## Dashboard
 
-Concord does not serve Mihomo's `/ui/` or `/upgrade/ui` endpoints. The **Open Dashboard** button opens `/dashboard` on the router's web server and adds only an `api` query parameter derived from the current host (for example `http://<router-address>:9090`); it never includes `secret`. This works whether OpenWrt is reached through a different IP or hostname. Deploy the dashboard under `/www/dashboard/`; enter the secret in its connection settings on first use or when the secret changes. The **Update Dashboard** button was removed.
+Concord does not serve Mihomo's `/ui/` or `/upgrade/ui` endpoints. The **Open Dashboard** button opens `/dashboard` on the router's web server and adds only an `api` query parameter derived from the current host (for example `http://<router-address>:9090`); it never includes `secret`. This works whether OpenWrt is reached through a different IP or hostname. Get the Dashboard files from [mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard), deploy them under `/www/dashboard/`, and enter the secret in the dashboard connection settings on first use or when the secret changes. The **Update Dashboard** button was removed.
 
 ## Differences from upstream Nikki
 
