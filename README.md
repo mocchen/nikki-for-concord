@@ -6,12 +6,34 @@ A Concord-only fork of [Nikki](https://github.com/nikkinikki-org/OpenWrt-nikki):
 
 The firewall, access control, profile/subscription management, mixin and LuCI pages come from Nikki. The Mihomo core packages and Mihomo-only options have been removed. The package, UCI, service, config directory and LuCI namespaces all use `nikki-for-concord`, so it can be installed alongside upstream Nikki.
 
+## The core is not included and is not downloaded
+
+The `nikki-for-concord` package **only contains the OpenWrt management scripts and LuCI pages**. It does not contain a Concord binary and does not download or install a core automatically. Unlike upstream Nikki, it does not pull mihomo as a dependency.
+
+After installing the packages, set `core_binary` to a Concord binary that matches the router architecture and is executable. If the default `/usr/bin/concord` does not exist, startup logs `Core is not executable.` and exits.
+
+Example (adjust paths to your installation):
+
+```sh
+mkdir -p /root/concord
+cp /path/to/concord /root/concord/concord
+chmod +x /root/concord/concord
+
+# If your Concord build ships libconcord_tsnet.so, keep it next to concord
+# cp /path/to/libconcord_tsnet.so /root/concord/
+
+uci set nikki-for-concord.config.core_binary='/root/concord/concord'
+uci set nikki-for-concord.config.core_home='/root/concord/home'
+uci commit nikki-for-concord
+/etc/init.d/nikki-for-concord restart
+```
+
 ## Prerequisites
 
 - OpenWrt >= 24.10
 - Linux Kernel >= 5.13
 - firewall4
-- A Concord binary built for the router's architecture. This repository does not contain a Concord core package yet.
+- A Concord binary you provide yourself (see the section above; this repository ships no core package and never downloads one)
 
 ## Configure Concord
 
@@ -43,11 +65,11 @@ If `core_home` differs from `/etc/nikki-for-concord/run`, missing files in the r
 
 ## Dashboard
 
-Concord does not serve Mihomo's `/ui/` or `/upgrade/ui` endpoints. The **Open Dashboard** button opens `/dashboard/` on the router's web server and passes the controller address and secret in the `api` and `secret` query parameters. Deploy the dashboard under `/www/dashboard/`. The **Update Dashboard** button was removed.
+Concord does not serve Mihomo's `/ui/` or `/upgrade/ui` endpoints. The **Open Dashboard** button opens `/dashboard/` on the router's web server and passes the controller address in the `api` query parameter (it also appends the configured `secret`). The current custom dashboard does not read `secret` from the URL; enter it in the dashboard connection settings or rely on a saved connection. Deploy the dashboard under `/www/dashboard/`. The **Update Dashboard** button was removed.
 
 ## Differences from upstream Nikki
 
-- The `mihomo-meta` and `mihomo-alpha` packages were removed; Nikki depends on an externally supplied Concord binary.
+- The `mihomo-meta` and `mihomo-alpha` packages were removed; Nikki neither ships nor downloads a Concord binary, so you must provide it and set `core_binary`.
 - The packages are now `nikki-for-concord` and `luci-app-nikki-for-concord`; UCI, init, log directory, LuCI menu and rpcd object use their own names and do not overwrite upstream Nikki.
 - API TLS (`external-controller-tls`, `tls`) and Mihomo's external UI settings are not available.
 - Go runtime options (`GOMAXPROCS`, `GOMEMLIMIT`, `SAFE_PATHS`, `QUIC_GO_DISABLE_*`, `SKIP_SYSTEM_IPV6_CHECK`) were removed.

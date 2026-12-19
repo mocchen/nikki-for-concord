@@ -6,12 +6,34 @@
 
 防火墙、访问控制、订阅/profile、mixin 和 LuCI 页面来自 Nikki；移除了 Mihomo 核心包和 Mihomo 专用选项。包名、UCI、服务名、配置目录和 LuCI 路径均已改为 `nikki-for-concord`，可和原版 Nikki 同时安装。
 
+## 核心需要手动准备（不会自动下载）
+
+`nikki-for-concord` 软件包**只包含 OpenWrt 管理脚本和 LuCI 页面，不包含 Concord 核心二进制，也不会自动下载或安装内核**。它不像原版 Nikki 那样通过依赖安装 mihomo。
+
+安装软件包后，必须把 `core_binary` 指向一个与路由器架构匹配、具有可执行权限的 Concord 二进制。默认路径 `/usr/bin/concord` 不存在时，启动日志会显示 `Core is not executable.`，然后退出。
+
+示例（按自己的实际路径修改）：
+
+```sh
+mkdir -p /root/concord
+cp /path/to/concord /root/concord/concord
+chmod +x /root/concord/concord
+
+# 如果使用的 Concord 发行包带有 libconcord_tsnet.so，请放在 concord 同目录
+# cp /path/to/libconcord_tsnet.so /root/concord/
+
+uci set nikki-for-concord.config.core_binary='/root/concord/concord'
+uci set nikki-for-concord.config.core_home='/root/concord/home'
+uci commit nikki-for-concord
+/etc/init.d/nikki-for-concord restart
+```
+
 ## 环境要求
 
 - OpenWrt >= 24.10
 - Linux Kernel >= 5.13
 - firewall4
-- 适用于路由器架构的 Concord 二进制。当前仓库暂不包含 Concord 核心包。
+- 自行准备的 Concord 二进制（见上一节；本仓库不提供核心包，也不会自动下载）
 
 ## 配置 Concord
 
@@ -43,11 +65,11 @@ uci commit nikki-for-concord
 
 ## Dashboard
 
-Concord 不提供 Mihomo 的 `/ui/` 和 `/upgrade/ui`。**打开面板** 按钮会打开路由器 Web 服务的 `/dashboard/`，并通过 `api` 和 `secret` 查询参数传入控制器地址和密钥。请将面板部署到 `/www/dashboard/`。**更新面板** 按钮已移除。
+Concord 不提供 Mihomo 的 `/ui/` 和 `/upgrade/ui`。**打开面板** 按钮会打开路由器 Web 服务的 `/dashboard/`，并通过 `api` 查询参数传入控制器地址（同时附带当前配置的 `secret` 参数）。当前自定义 Dashboard 不读取 URL 中的 `secret`，需要在面板连接设置中填写或使用已保存的密钥。请将面板部署到 `/www/dashboard/`。**更新面板** 按钮已移除。
 
 ## 与上游 Nikki 的差异
 
-- 移除 `mihomo-meta` 和 `mihomo-alpha` 包；Nikki 依赖外部提供的 Concord 二进制。
+- 移除 `mihomo-meta` 和 `mihomo-alpha` 包；Nikki 不包含、不会下载 Concord 二进制，需手动准备并配置 `core_binary`。
 - 新包名是 `nikki-for-concord` 和 `luci-app-nikki-for-concord`；UCI、init、日志目录、LuCI 菜单和 rpcd 对象都使用独立命名，不会覆盖原版 Nikki。
 - 不支持 API TLS（`external-controller-tls`、`tls`）和 Mihomo 的 external UI 配置。
 - 移除 Go 运行时选项（`GOMAXPROCS`、`GOMEMLIMIT`、`SAFE_PATHS`、`QUIC_GO_DISABLE_*`、`SKIP_SYSTEM_IPV6_CHECK`）。
