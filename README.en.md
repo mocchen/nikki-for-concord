@@ -1,4 +1,4 @@
-English | [中文](README.zh.md)
+[中文](README.md) | English
 
 # Nikki for Concord
 
