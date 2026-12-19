@@ -72,7 +72,7 @@ uci commit nikki-for-concord
 
 ## Dashboard
 
-Concord 不提供 Mihomo 的 `/ui/` 和 `/upgrade/ui`。**打开面板** 按钮会打开路由器 Web 服务的 `/dashboard`，并只附带根据当前访问地址生成的 `api` 查询参数（例如 `http://<路由器地址>:9090`），不会附带 `secret`。这样无论通过哪个 IP 或主机名访问 OpenWrt 都能自动带上对应的控制器地址。Dashboard 的源码和文件从 [mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard) 获取，部署到 `/www/dashboard/`；首次使用或密钥变化时在面板连接设置中填写密钥。**更新面板** 按钮已移除。
+Concord 不提供 Mihomo 的 `/ui/` 和 `/upgrade/ui`。**打开面板** 按钮会打开路由器 Web 服务的 `/dashboard`，URL 中不带 `api`、`secret` 或其他查询参数。点击按钮时，Nikki 会把根据当前访问地址生成的控制器地址（如 `http://<路由器地址>:9090`）写入同源 Dashboard 的浏览器 `localStorage`（键 `concord.dashboard.api`），所以无论通过哪个 IP 或主机名访问 OpenWrt 都能使用对应地址，同时不会把密钥放进 URL。Dashboard 的源码和文件从 [mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard) 获取，部署到 `/www/dashboard/`；首次使用或密钥变化时在面板连接设置中填写密钥。**更新面板** 按钮已移除。
 
 ## 与上游 Nikki 的差异
 

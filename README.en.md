@@ -72,7 +72,7 @@ If `core_home` differs from `/etc/nikki-for-concord/run`, missing files in the r
 
 ## Dashboard
 
-Concord does not serve Mihomo's `/ui/` or `/upgrade/ui` endpoints. The **Open Dashboard** button opens `/dashboard` on the router's web server and adds only an `api` query parameter derived from the current host (for example `http://<router-address>:9090`); it never includes `secret`. This works whether OpenWrt is reached through a different IP or hostname. Get the Dashboard files from [mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard), deploy them under `/www/dashboard/`, and enter the secret in the dashboard connection settings on first use or when the secret changes. The **Update Dashboard** button was removed.
+Concord does not serve Mihomo's `/ui/` or `/upgrade/ui` endpoints. The **Open Dashboard** button opens `/dashboard` on the router's web server with no `api`, `secret`, or other query parameters in the URL. On click, Nikki writes the controller address derived from the current host (for example `http://<router-address>:9090`) into the same-origin Dashboard's browser `localStorage` (key `concord.dashboard.api`), so the correct address is used whether OpenWrt is reached through a different IP or hostname, while the secret stays out of the URL. Get the Dashboard files from [mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard), deploy them under `/www/dashboard/`, and enter the secret in the dashboard connection settings on first use or when the secret changes. The **Update Dashboard** button was removed.
 
 ## Differences from upstream Nikki
 

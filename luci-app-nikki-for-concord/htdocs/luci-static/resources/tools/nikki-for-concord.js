@@ -148,8 +148,15 @@ return baseclass.extend({
         }
 
         const port = apiListen.substring(apiListen.lastIndexOf(':') + 1);
+        try {
+            window.localStorage.setItem(
+                'concord.dashboard.api',
+                `http://${window.location.hostname}:${port}`
+            );
+        } catch (error) {
+            // The dashboard still opens; the address can be set there manually.
+        }
         const url = new URL(dashboardPath, window.location.origin);
-        url.searchParams.set('api', `http://${window.location.hostname}:${port}`);
         setTimeout(function () { window.open(url.toString(), '_blank') }, 0);
 
         return Promise.resolve();
