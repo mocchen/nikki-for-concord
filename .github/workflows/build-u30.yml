@@ -2,13 +2,6 @@ name: build-u30
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - concord
-    paths:
-      - 'nikki-for-concord/**'
-      - 'luci-app-nikki-for-concord/**'
-      - '.github/workflows/build-u30.yml'
 
 jobs:
   build:
