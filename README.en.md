@@ -67,7 +67,7 @@ If `core_home` differs from `/etc/nikki-for-concord/run`, missing files in the r
 
 ## Dashboard
 
-Concord does not serve Mihomo's `/ui/` or `/upgrade/ui` endpoints. The **Open Dashboard** button opens `/dashboard/` on the router's web server and passes only the controller address in the `api` query parameter; the secret is never included in the URL. Deploy the dashboard under `/www/dashboard/` and enter the secret in its connection settings, or rely on a saved connection. The **Update Dashboard** button was removed.
+Concord does not serve Mihomo's `/ui/` or `/upgrade/ui` endpoints. The **Open Dashboard** button only opens `/dashboard` on the router's web server, with no `api`, `secret`, or other query parameters. Deploy the dashboard under `/www/dashboard/` and enter the controller address and secret in its connection settings, or rely on a saved connection. The **Update Dashboard** button was removed.
 
 ## Differences from upstream Nikki
 
