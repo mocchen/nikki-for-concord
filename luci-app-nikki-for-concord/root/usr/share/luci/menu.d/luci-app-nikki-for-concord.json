@@ -1,0 +1,60 @@
+{
+    "admin/services/nikki-for-concord": {
+        "title": "Nikki for Concord",
+        "action": {
+            "type": "firstchild"
+        },
+        "depends": {
+            "acl": [ "luci-app-nikki-for-concord" ],
+            "uci": { "nikki-for-concord": true }
+        }
+    },
+    "admin/services/nikki-for-concord/config": {
+        "title": "App Config",
+        "order": 10,
+        "action": {
+            "type": "view",
+            "path": "nikki-for-concord/app"
+        }
+    },
+    "admin/services/nikki-for-concord/profile": {
+        "title": "Profile",
+        "order": 20,
+        "action": {
+            "type": "view",
+            "path": "nikki-for-concord/profile"
+        }
+    },
+    "admin/services/nikki-for-concord/mixin": {
+        "title": "Mixin Config",
+        "order": 30,
+        "action": {
+            "type": "view",
+            "path": "nikki-for-concord/mixin"
+        }
+    },
+    "admin/services/nikki-for-concord/proxy": {
+        "title": "Proxy Config",
+        "order": 40,
+        "action": {
+            "type": "view",
+            "path": "nikki-for-concord/proxy"
+        }
+    },
+    "admin/services/nikki-for-concord/editor": {
+        "title": "Editor",
+        "order": 50,
+        "action": {
+            "type": "view",
+            "path": "nikki-for-concord/editor"
+        }
+    },
+    "admin/services/nikki-for-concord/log": {
+        "title": "Log",
+        "order": 60,
+        "action": {
+            "type": "view",
+            "path": "nikki-for-concord/log"
+        }
+    }
+}

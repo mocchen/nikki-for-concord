@@ -4,7 +4,7 @@
 
 基于 [Nikki](https://github.com/nikkinikki-org/OpenWrt-nikki) 的 Concord-only 分支：在 OpenWrt 上管理透明代理，但核心只使用 Concord。
 
-防火墙、访问控制、订阅/profile、mixin 和 LuCI 页面来自 Nikki；移除了 Mihomo 核心包和 Mihomo 专用选项。
+防火墙、访问控制、订阅/profile、mixin 和 LuCI 页面来自 Nikki；移除了 Mihomo 核心包和 Mihomo 专用选项。包名、UCI、服务名、配置目录和 LuCI 路径均已改为 `nikki-for-concord`，可和原版 Nikki 同时安装。
 
 ## 环境要求
 
@@ -15,31 +15,31 @@
 
 ## 配置 Concord
 
-Nikki 使用的核心命令：
+Nikki for Concord 使用的核心命令：
 
 ```sh
-concord -t -c /etc/nikki/run/config.yaml
+concord -t -c /etc/nikki-for-concord/run/config.yaml
 concord run -d <core_home>
-# core_home 不是 /etc/nikki/run 时：
-concord run -d <core_home> -c /etc/nikki/run/config.yaml
+# core_home 不是 /etc/nikki-for-concord/run 时：
+concord run -d <core_home> -c /etc/nikki-for-concord/run/config.yaml
 ```
 
 默认配置：
 
 ```text
-nikki.config.core_binary=/usr/bin/concord
-nikki.config.core_home=/etc/nikki/run
+nikki-for-concord.config.core_binary=/usr/bin/concord
+nikki-for-concord.config.core_home=/etc/nikki-for-concord/run
 ```
 
-可在 LuCI 的 **Nikki -> 插件配置** 中修改，也可以使用 UCI：
+可在 LuCI 的 **Nikki for Concord -> 插件配置** 中修改，也可以使用 UCI：
 
 ```sh
-uci set nikki.config.core_binary='/path/to/concord'
-uci set nikki.config.core_home='/path/to/concord-home'
-uci commit nikki
+uci set nikki-for-concord.config.core_binary='/path/to/concord'
+uci set nikki-for-concord.config.core_home='/path/to/concord-home'
+uci commit nikki-for-concord
 ```
 
-当 `core_home` 不是 `/etc/nikki/run` 时，启动前会把运行目录中缺失的 `GeoSite.dat`、GeoIP 数据库、`rules/` 和 `providers/` 复制到核心数据目录；核心数据目录中已有的文件不会被覆盖。该目录必须是 root 可写且重启后保留的持久目录。
+当 `core_home` 不是 `/etc/nikki-for-concord/run` 时，启动前会把运行目录中缺失的 `GeoSite.dat`、GeoIP 数据库、`rules/` 和 `providers/` 复制到核心数据目录；核心数据目录中已有的文件不会被覆盖。该目录必须是 root 可写且重启后保留的持久目录。
 
 ## Dashboard
 
@@ -48,6 +48,7 @@ Concord 不提供 Mihomo 的 `/ui/` 和 `/upgrade/ui`。**打开面板** 按钮�
 ## 与上游 Nikki 的差异
 
 - 移除 `mihomo-meta` 和 `mihomo-alpha` 包；Nikki 依赖外部提供的 Concord 二进制。
+- 新包名是 `nikki-for-concord` 和 `luci-app-nikki-for-concord`；UCI、init、日志目录、LuCI 菜单和 rpcd 对象都使用独立命名，不会覆盖原版 Nikki。
 - 不支持 API TLS（`external-controller-tls`、`tls`）和 Mihomo 的 external UI 配置。
 - 移除 Go 运行时选项（`GOMAXPROCS`、`GOMEMLIMIT`、`SAFE_PATHS`、`QUIC_GO_DISABLE_*`、`SKIP_SYSTEM_IPV6_CHECK`）。
 - 不使用 `GeoIP.dat`/DAT 模式；GeoIP 使用 MMDB（`geoip.metadb` / `Country.mmdb`）。
@@ -58,16 +59,18 @@ Concord 不提供 Mihomo 的 `/ui/` 和 `/upgrade/ui`。**打开面板** 按钮�
 
 ```sh
 # 把这个分支添加为 feed，例如：
-# src-git nikki https://github.com/<your-fork>/OpenWrt-nikki.git;concord
+# src-git nikki https://github.com/mocchen/nikki-for-concord.git;concord
 ./scripts/feeds update -a
 ./scripts/feeds install -a
-make package/nikki/compile V=s
-make package/luci-app-nikki/compile V=s
+make package/nikki-for-concord/compile V=s
+make package/luci-app-nikki-for-concord/compile V=s
 ```
 
 编译结果位于 `bin/packages/your_architecture/nikki`。
 
-安装 `nikki`、`luci-app-nikki` 和可选的 `luci-i18n-nikki-zh-cn`，然后放置 Concord 二进制并设置 `core_binary` / `core_home`。
+安装 `nikki-for-concord`、`luci-app-nikki-for-concord` 和可选的 `luci-i18n-nikki-for-concord-zh-cn`，然后放置 Concord 二进制并设置 `core_binary` / `core_home`。
+
+安装可以和原版 Nikki 共存，但**不要同时启用两个服务**：默认监听端口仍相同（mixed 7890、API 9090、DNS 1053 等）。要同时运行，需要分别修改端口、DNS、TUN 网卡和防火墙配置。
 
 ## 依赖
 

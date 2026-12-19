@@ -1,0 +1,39 @@
+{
+    "luci-app-nikki-for-concord": {
+        "description": "Grant access to nikki-for-concord procedures",
+        "read": {
+            "uci": [ "nikki-for-concord" ],
+            "ubus": {
+                "rc": [ "*" ],
+                "luci.nikki_for_concord": [ "*" ]
+            },
+            "file": {
+                "/etc/nikki-for-concord/profiles/*.yaml": ["read"],
+                "/etc/nikki-for-concord/profiles/*.yml": ["read"],
+                "/etc/nikki-for-concord/subscriptions/*.yaml": ["read"],
+                "/etc/nikki-for-concord/subscriptions/*.yml": ["read"],
+                "/etc/nikki-for-concord/mixin.yaml": ["read"],
+                "/etc/nikki-for-concord/run/config.yaml": ["read"],
+                "/etc/nikki-for-concord/run/providers/rule/*": ["read"],
+                "/etc/nikki-for-concord/run/providers/proxy/*": ["read"],
+                "/var/log/nikki-for-concord/*.log": ["read"],
+                "/tmp/log/nikki-for-concord/*.log": ["read"]
+            }
+        },
+        "write": {
+            "uci": [ "nikki-for-concord" ],
+            "file": {
+                "/etc/nikki-for-concord/profiles/*.yaml": ["write"],
+                "/etc/nikki-for-concord/profiles/*.yml": ["write"],
+                "/etc/nikki-for-concord/subscriptions/*.yaml": ["write"],
+                "/etc/nikki-for-concord/subscriptions/*.yml": ["write"],
+                "/etc/nikki-for-concord/mixin.yaml": ["write"],
+                "/etc/nikki-for-concord/run/config.yaml": ["write"],
+                "/etc/nikki-for-concord/run/providers/rule/*": ["write"],
+                "/etc/nikki-for-concord/run/providers/proxy/*": ["write"],
+                "/var/log/nikki-for-concord/*.log": ["write"],
+                "/tmp/log/nikki-for-concord/*.log": ["write"]
+            }
+        }
+    }
+}

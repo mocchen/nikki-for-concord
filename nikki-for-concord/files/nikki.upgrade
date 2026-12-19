@@ -1,0 +1,6 @@
+/etc/nikki-for-concord/profiles/
+/etc/nikki-for-concord/subscriptions/
+/etc/nikki-for-concord/mixin.yaml
+/etc/nikki-for-concord/run/providers/rule/
+/etc/nikki-for-concord/run/providers/proxy/
+/etc/nikki-for-concord/run/cache.db

@@ -6,8 +6,8 @@ on:
     branches:
       - concord
     paths:
-      - 'nikki/**'
-      - 'luci-app-nikki/**'
+      - 'nikki-for-concord/**'
+      - 'luci-app-nikki-for-concord/**'
       - '.github/workflows/build-u30.yml'
 
 jobs:
@@ -23,11 +23,11 @@ jobs:
         env:
           ARCH: aarch64_generic-openwrt-25.12
           FEEDNAME: nikki
-          PACKAGES: nikki luci-app-nikki
+          PACKAGES: nikki-for-concord luci-app-nikki-for-concord
           NO_REFRESH_CHECK: true
 
       - name: upload
         uses: actions/upload-artifact@v7
         with:
-          name: nikki-u30-aarch64_generic-openwrt-25.12
+          name: nikki-for-concord-u30-aarch64_generic-openwrt-25.12
           path: bin/packages/aarch64_generic/nikki
