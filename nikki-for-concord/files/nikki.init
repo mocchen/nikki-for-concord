@@ -65,6 +65,7 @@ start_service() {
 	log "App" "Enabled."
 	log "App" "Start."
 	# check if executable
+	config_get PROG "config" "core_binary" "$PROG"
 	if [ ! -x "$PROG" ]; then
 		log "App" "Core is not executable."
 		log "App" "Exit."
@@ -78,7 +79,6 @@ start_service() {
 	config_get profile "config" "profile"
 	config_get_bool test_profile "config" "test_profile" 0
 	config_get_bool core_only "config" "core_only" 0
-	config_get PROG "config" "core_binary" "$PROG"
 	config_get core_home "config" "core_home" "$RUN_DIR"
 	## procd config
 	### general
