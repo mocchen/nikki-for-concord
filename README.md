@@ -1,25 +1,25 @@
-English | [中文](README.zh.md)
+中文 | [English](README.md)
 
 # Nikki for Concord
 
-A Concord-only fork of [Nikki](https://github.com/nikkinikki-org/OpenWrt-nikki): transparent proxy management for OpenWrt with Concord as the proxy core.
+基于 [Nikki](https://github.com/nikkinikki-org/OpenWrt-nikki) 的 Concord-only 分支：在 OpenWrt 上管理透明代理，但核心只使用 Concord。
 
-The firewall, access control, profile/subscription management, mixin and LuCI pages come from Nikki. The Mihomo core packages and Mihomo-only options have been removed. The package, UCI, service, config directory and LuCI namespaces all use `nikki-for-concord`, so it can be installed alongside upstream Nikki.
+防火墙、访问控制、订阅/profile、mixin 和 LuCI 页面来自 Nikki；移除了 Mihomo 核心包和 Mihomo 专用选项。包名、UCI、服务名、配置目录和 LuCI 路径均已改为 `nikki-for-concord`，可和原版 Nikki 同时安装。
 
-## The core is not included and is not downloaded
+## 核心需要手动准备（不会自动下载）
 
-The `nikki-for-concord` package **only contains the OpenWrt management scripts and LuCI pages**. It does not contain a Concord binary and does not download or install a core automatically. Unlike upstream Nikki, it does not pull mihomo as a dependency.
+`nikki-for-concord` 软件包**只包含 OpenWrt 管理脚本和 LuCI 页面，不包含 Concord 核心二进制，也不会自动下载或安装内核**。它不像原版 Nikki 那样通过依赖安装 mihomo。
 
-After installing the packages, set `core_binary` to a Concord binary that matches the router architecture and is executable. If the default `/usr/bin/concord` does not exist, startup logs `Core is not executable.` and exits.
+安装软件包后，必须把 `core_binary` 指向一个与路由器架构匹配、具有可执行权限的 Concord 二进制。默认路径 `/usr/bin/concord` 不存在时，启动日志会显示 `Core is not executable.`，然后退出。
 
-Example (adjust paths to your installation):
+示例（按自己的实际路径修改）：
 
 ```sh
 mkdir -p /root/concord
 cp /path/to/concord /root/concord/concord
 chmod +x /root/concord/concord
 
-# If your Concord build ships libconcord_tsnet.so, keep it next to concord
+# 如果使用的 Concord 发行包带有 libconcord_tsnet.so，请放在 concord 同目录
 # cp /path/to/libconcord_tsnet.so /root/concord/
 
 uci set nikki-for-concord.config.core_binary='/root/concord/concord'
@@ -28,32 +28,32 @@ uci commit nikki-for-concord
 /etc/init.d/nikki-for-concord restart
 ```
 
-## Prerequisites
+## 环境要求
 
 - OpenWrt >= 24.10
 - Linux Kernel >= 5.13
 - firewall4
-- A Concord binary you provide yourself (see the section above; this repository ships no core package and never downloads one)
+- 自行准备的 Concord 二进制（见上一节；本仓库不提供核心包，也不会自动下载）
 
-## Configure Concord
+## 配置 Concord
 
-The core subcommands used by Nikki for Concord are:
+Nikki for Concord 使用的核心命令：
 
 ```sh
 concord -t -c /etc/nikki-for-concord/run/config.yaml
 concord run -d <core_home>
-# or, when core_home is not /etc/nikki-for-concord/run:
+# core_home 不是 /etc/nikki-for-concord/run 时：
 concord run -d <core_home> -c /etc/nikki-for-concord/run/config.yaml
 ```
 
-The defaults are:
+默认配置：
 
 ```text
 nikki-for-concord.config.core_binary=/usr/bin/concord
 nikki-for-concord.config.core_home=/etc/nikki-for-concord/run
 ```
 
-Change them in LuCI under **Nikki for Concord -> App Config**, or with UCI:
+可在 LuCI 的 **Nikki for Concord -> 插件配置** 中修改，也可以使用 UCI：
 
 ```sh
 uci set nikki-for-concord.config.core_binary='/path/to/concord'
@@ -61,26 +61,26 @@ uci set nikki-for-concord.config.core_home='/path/to/concord-home'
 uci commit nikki-for-concord
 ```
 
-If `core_home` differs from `/etc/nikki-for-concord/run`, missing files in the run directory (`GeoSite.dat`, GeoIP databases, `rules/` and `providers/`) are copied to the core home before start. Existing files in the core home are kept. The core home must be a persistent directory writable by root.
+当 `core_home` 不是 `/etc/nikki-for-concord/run` 时，启动前会把运行目录中缺失的 `GeoSite.dat`、GeoIP 数据库、`rules/` 和 `providers/` 复制到核心数据目录；核心数据目录中已有的文件不会被覆盖。该目录必须是 root 可写且重启后保留的持久目录。
 
 ## Dashboard
 
-Concord does not serve Mihomo's `/ui/` or `/upgrade/ui` endpoints. The **Open Dashboard** button opens `/dashboard/` on the router's web server and passes the controller address in the `api` query parameter (it also appends the configured `secret`). The current custom dashboard does not read `secret` from the URL; enter it in the dashboard connection settings or rely on a saved connection. Deploy the dashboard under `/www/dashboard/`. The **Update Dashboard** button was removed.
+Concord 不提供 Mihomo 的 `/ui/` 和 `/upgrade/ui`。**打开面板** 按钮会打开路由器 Web 服务的 `/dashboard/`，并通过 `api` 查询参数传入控制器地址（同时附带当前配置的 `secret` 参数）。当前自定义 Dashboard 不读取 URL 中的 `secret`，需要在面板连接设置中填写或使用已保存的密钥。请将面板部署到 `/www/dashboard/`。**更新面板** 按钮已移除。
 
-## Differences from upstream Nikki
+## 与上游 Nikki 的差异
 
-- The `mihomo-meta` and `mihomo-alpha` packages were removed; Nikki neither ships nor downloads a Concord binary, so you must provide it and set `core_binary`.
-- The packages are now `nikki-for-concord` and `luci-app-nikki-for-concord`; UCI, init, log directory, LuCI menu and rpcd object use their own names and do not overwrite upstream Nikki.
-- API TLS (`external-controller-tls`, `tls`) and Mihomo's external UI settings are not available.
-- Go runtime options (`GOMAXPROCS`, `GOMEMLIMIT`, `SAFE_PATHS`, `QUIC_GO_DISABLE_*`, `SKIP_SYSTEM_IPV6_CHECK`) were removed.
-- `GeoIP.dat` / DAT mode is not used; GeoIP uses MMDB (`geoip.metadb` / `Country.mmdb`).
-- `tun.stack`, `tun.gso` and `tun.gso-max-size` are not emitted; Concord uses its own TUN stack.
-- Rule providers use the `size-limit` key.
+- 移除 `mihomo-meta` 和 `mihomo-alpha` 包；Nikki 不包含、不会下载 Concord 二进制，需手动准备并配置 `core_binary`。
+- 新包名是 `nikki-for-concord` 和 `luci-app-nikki-for-concord`；UCI、init、日志目录、LuCI 菜单和 rpcd 对象都使用独立命名，不会覆盖原版 Nikki。
+- 不支持 API TLS（`external-controller-tls`、`tls`）和 Mihomo 的 external UI 配置。
+- 移除 Go 运行时选项（`GOMAXPROCS`、`GOMEMLIMIT`、`SAFE_PATHS`、`QUIC_GO_DISABLE_*`、`SKIP_SYSTEM_IPV6_CHECK`）。
+- 不使用 `GeoIP.dat`/DAT 模式；GeoIP 使用 MMDB（`geoip.metadb` / `Country.mmdb`）。
+- 不再生成 `tun.stack`、`tun.gso`、`tun.gso-max-size`；Concord 使用自己的 TUN 实现。
+- rule-provider 使用 `size-limit` 字段。
 
-## Build
+## 编译
 
 ```sh
-# add this fork as a feed, for example:
+# 把这个分支添加为 feed，例如：
 # src-git nikki https://github.com/mocchen/nikki-for-concord.git;concord
 ./scripts/feeds update -a
 ./scripts/feeds install -a
@@ -88,13 +88,13 @@ make package/nikki-for-concord/compile V=s
 make package/luci-app-nikki-for-concord/compile V=s
 ```
 
-The packages are written under `bin/packages/your_architecture/nikki`.
+编译结果位于 `bin/packages/your_architecture/nikki`。
 
-Install `nikki-for-concord`, `luci-app-nikki-for-concord` and optionally `luci-i18n-nikki-for-concord-zh-cn`, then copy or install the Concord binary and set `core_binary` / `core_home`.
+安装 `nikki-for-concord`、`luci-app-nikki-for-concord` 和可选的 `luci-i18n-nikki-for-concord-zh-cn`，然后放置 Concord 二进制并设置 `core_binary` / `core_home`。
 
-It can be installed alongside upstream Nikki, but **do not enable both services at the same time**: the default listen ports are still the same (mixed 7890, API 9090, DNS 1053, etc.). To run both, change their ports, DNS, TUN interface and firewall settings separately.
+安装可以和原版 Nikki 共存，但**不要同时启用两个服务**：默认监听端口仍相同（mixed 7890、API 9090、DNS 1053 等）。要同时运行，需要分别修改端口、DNS、TUN 网卡和防火墙配置。
 
-## Dependencies
+## 依赖
 
 - ca-bundle
 - curl
@@ -107,9 +107,9 @@ It can be installed alongside upstream Nikki, but **do not enable both services 
 - kmod-tun
 - kmod-dummy
 
-## License and credits
+## 许可证和致谢
 
-Nikki is licensed under GPL-3.0-or-later. This fork keeps the upstream history and credits:
+Nikki 使用 GPL-3.0-or-later。本分支保留上游历史和贡献者：
 
 - [nikkinikki-org/OpenWrt-nikki](https://github.com/nikkinikki-org/OpenWrt-nikki)
 - [@ApoisL](https://github.com/apoiston)
