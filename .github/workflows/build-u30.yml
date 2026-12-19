@@ -1,0 +1,33 @@
+name: build-u30
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - concord
+    paths:
+      - 'nikki/**'
+      - 'luci-app-nikki/**'
+      - '.github/workflows/build-u30.yml'
+
+jobs:
+  build:
+    name: aarch64_generic-openwrt-25.12
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@v6
+
+      - name: build
+        uses: openwrt/gh-action-sdk@main
+        env:
+          ARCH: aarch64_generic-openwrt-25.12
+          FEEDNAME: nikki
+          PACKAGES: nikki luci-app-nikki luci-i18n-nikki-zh-cn
+          NO_REFRESH_CHECK: true
+
+      - name: upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: nikki-u30-aarch64_generic-openwrt-25.12
+          path: bin/packages/aarch64_generic/nikki
