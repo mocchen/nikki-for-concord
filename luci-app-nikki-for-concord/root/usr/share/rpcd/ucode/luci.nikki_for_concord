@@ -17,7 +17,7 @@ const methods = {
 					process.close();
 				}
 			} else if (system('command -v apk') == 0) {
-				process = popen('apk list -I luci-app-nikki-for-concord | cut -d " " -f 1 | cut -d "-" -f 4');
+				process = popen("apk list -I luci-app-nikki-for-concord | cut -d ' ' -f 1 | sed -E 's/^luci-app-nikki-for-concord-//; s/-r[0-9]+$//'");
 				if (process) {
 					app = trim(process.read('all'));
 					process.close();
