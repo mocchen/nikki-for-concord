@@ -11,20 +11,25 @@ The firewall, access control, profile/subscription management, mixin and LuCI pa
 - Concord core: [https://github.com/concord-net/concord/releases](https://github.com/concord-net/concord/releases)
 - Dashboard: [https://github.com/mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard)
 
-## The core is not included and is not downloaded
+## Core download and updates
 
-The `nikki-for-concord` package **only contains the OpenWrt management scripts and LuCI pages**. It does not contain a Concord binary and does not download or install a core automatically. Unlike upstream Nikki, it does not pull mihomo as a dependency. Download the build for your router architecture from the [Concord Releases](https://github.com/concord-net/concord/releases) link above.
+`nikki-for-concord` does not bundle a Concord core, but on `aarch64` and `x86_64` OpenWrt it can automatically download the latest official Linux musl stable build. With the default `auto_download_core=1`, if `core_binary` is missing or not executable at startup, Nikki gets the latest stable release from [concord-net/concord](https://github.com/concord-net/concord/releases), verifies its SHA-256, installs `concord` and `libconcord_tsnet.so` in the directory of `core_binary`, and continues starting. You can also click **Update Core** in LuCI under **Nikki for Concord -> App Config**, or run `/etc/init.d/nikki-for-concord update_core` to download or update it manually.
 
-After installing the packages, set `core_binary` to a Concord binary that matches the router architecture and is executable. If the default `/usr/bin/concord` does not exist, startup logs `Core is not executable.` and exits.
+Automatic download currently supports only `aarch64` and `x86_64`; install a suitable core manually on other architectures. To disable automatic download:
 
-Example (adjust paths to your installation):
+```sh
+uci set nikki-for-concord.config.auto_download_core='0'
+uci commit nikki-for-concord
+```
+
+For manual installation, point `core_binary` at a Concord binary that matches the router architecture and is executable. If `auto_download_core=0` and the default `/usr/bin/concord` does not exist, startup logs `Core is not executable.` and exits. Example (adjust paths to your installation):
 
 ```sh
 mkdir -p /root/concord
 cp /path/to/concord /root/concord/concord
 chmod +x /root/concord/concord
 
-# If your Concord build ships libconcord_tsnet.so, keep it next to concord
+# The official tar.gz release includes libconcord_tsnet.so; keep it next to concord
 # cp /path/to/libconcord_tsnet.so /root/concord/
 
 uci set nikki-for-concord.config.core_binary='/root/concord/concord'
@@ -33,15 +38,15 @@ uci commit nikki-for-concord
 /etc/init.d/nikki-for-concord restart
 ```
 
-`libconcord_tsnet.so` is the optional Tailscale component. A plain `cargo build` only builds it into `target/.../build/concord-tsnet-*/out/`; it is not copied next to the `concord` binary automatically. If you need Tailscale, use `cargo xtask dist --target <triple> --out <dir>` to produce the complete distribution directory, or copy that library beside `concord`. When a suitable Go toolchain or C compiler/cgo is missing, the build script skips the library with a warning only; set `CONCORD_TSNET_REQUIRED=1` to make that a failure. The library is not needed unless the profile uses `mesh.tailscale`.
+`libconcord_tsnet.so` is the optional Tailscale component; the official `.tar.gz` releases include it. In a plain `cargo build` it is only built into `target/.../build/concord-tsnet-*/out/` and is not copied next to the `concord` binary automatically. If you need Tailscale, use `cargo xtask dist --target <triple> --out <dir>` to produce the complete distribution directory, or copy that library beside `concord`. When a suitable Go toolchain or C compiler/cgo is missing, the build script skips the library with a warning only; set `CONCORD_TSNET_REQUIRED=1` to make that a failure. The library is not needed unless the profile uses `mesh.tailscale`.
 
 ## Prerequisites
 
 - OpenWrt >= 24.10
 - Linux Kernel >= 5.13
 - firewall4
-- A Concord binary you provide yourself (see the section above; this repository ships no core package and never downloads one)
-- When using the official Linux musl builds, also install `libstdcpp6` and `libgcc1` (OpenWrt package names)
+- A downloadable Concord core, or a manually supplied core on other architectures (see the section above)
+- Official Linux musl builds require `libstdcpp6` and `libgcc1` (OpenWrt package names; included in the package dependencies)
 
 ## Configure Concord
 
@@ -77,7 +82,7 @@ Concord does not serve Mihomo's `/ui/` or `/upgrade/ui` endpoints. The **Open Da
 
 ## Differences from upstream Nikki
 
-- The `mihomo-meta` and `mihomo-alpha` packages were removed; Nikki neither ships nor downloads a Concord binary, so you must provide it and set `core_binary`.
+- The `mihomo-meta` and `mihomo-alpha` packages were removed; Nikki does not bundle a Concord core, but on `aarch64` / `x86_64` it downloads the official musl build when the core is missing and can update it manually.
 - The packages are now `nikki-for-concord` and `luci-app-nikki-for-concord`; UCI, init, log directory, LuCI menu and rpcd object use their own names and do not overwrite upstream Nikki.
 - API TLS (`external-controller-tls`, `tls`) and Mihomo's external UI settings are not available.
 - Go runtime options (`GOMAXPROCS`, `GOMEMLIMIT`, `SAFE_PATHS`, `QUIC_GO_DISABLE_*`, `SKIP_SYSTEM_IPV6_CHECK`) were removed.
@@ -98,7 +103,7 @@ make package/luci-app-nikki-for-concord/compile V=s
 
 The packages are written under `bin/packages/your_architecture/nikki`.
 
-Install `nikki-for-concord`, `luci-app-nikki-for-concord` and optionally `luci-i18n-nikki-for-concord-zh-cn`, then copy or install the Concord binary and set `core_binary` / `core_home`.
+Install `nikki-for-concord`, `luci-app-nikki-for-concord` and optionally `luci-i18n-nikki-for-concord-zh-cn`. On `aarch64` / `x86_64`, the core is downloaded automatically when it is missing; you can also supply a Concord binary manually and set `core_binary` / `core_home`.
 
 It can be installed alongside upstream Nikki, but **do not enable both services at the same time**: the default listen ports are still the same (mixed 7890, API 9090, DNS 1053, etc.). To run both, change their ports, DNS, TUN interface and firewall settings separately.
 
@@ -114,6 +119,8 @@ It can be installed alongside upstream Nikki, but **do not enable both services 
 - kmod-nft-tproxy
 - kmod-tun
 - kmod-dummy
+- libgcc1
+- libstdcpp6
 
 ## License and credits
 

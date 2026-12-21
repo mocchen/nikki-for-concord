@@ -9,6 +9,7 @@ PROG="/usr/bin/concord"
 . "$IPKG_INSTROOT/etc/nikki-for-concord/scripts/include.sh"
 
 extra_command 'update_subscription' 'Update subscription by section id'
+extra_command 'update_core' 'Download or update the Concord core'
 extra_command 'clear_logs' 'Clear logs if size exceeds the limit'
 
 sync_core_home() {
@@ -25,6 +26,27 @@ sync_core_home() {
 		mkdir -p "$home/$dir"
 		cp -rn "$RUN_DIR/$dir/." "$home/$dir/" 2>/dev/null
 	done
+}
+
+update_core() {
+	prepare_files
+	if ! "$SH_DIR/update_core.sh"; then
+		log "Core" "Core update failed."
+		return 1
+	fi
+
+	config_load nikki-for-concord
+	local enabled
+	config_get_bool enabled "config" "enabled" 0
+	if [ "$enabled" = 1 ]; then
+		/etc/init.d/nikki-for-concord restart > /dev/null 2>&1
+		sleep 2
+		if ! pidof concord > /dev/null 2>&1; then
+			log "Core" "Core files were updated, but the service failed to start."
+			return 1
+		fi
+	fi
+	return 0
 }
 
 boot_func() {
@@ -66,6 +88,12 @@ start_service() {
 	log "App" "Start."
 	# check if executable
 	config_get PROG "config" "core_binary" "$PROG"
+	local auto_download_core
+	config_get_bool auto_download_core "config" "auto_download_core" 1
+	if [ ! -x "$PROG" ] && [ "$auto_download_core" = 1 ]; then
+		log "Core" "Core binary is missing; downloading the latest Concord release."
+		SKIP_PROFILE_TEST=1 "$SH_DIR/update_core.sh" || true
+	fi
 	if [ ! -x "$PROG" ]; then
 		log "App" "Core is not executable."
 		log "App" "Exit."

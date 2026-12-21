@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=nikki-for-concord
 PKG_VERSION:=2026.12.12
-PKG_RELEASE:=3
+PKG_RELEASE:=4
 
 PKG_LICENSE:=GPL3.0+
 PKG_MAINTAINER:=Joseph Mory <morytyann@gmail.com>
@@ -14,7 +14,7 @@ define Package/nikki-for-concord
   CATEGORY:=Network
   TITLE:=Transparent Proxy with Concord on OpenWrt.
   URL:=https://github.com/mocchen/nikki-for-concord
-  DEPENDS:=+ca-bundle +curl +yq firewall4 +ip-full +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy
+  DEPENDS:=+ca-bundle +curl +yq firewall4 +ip-full +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy +libgcc1 +libstdcpp6
 endef
 
 define Package/nikki-for-concord/conffiles
@@ -43,6 +43,7 @@ define Package/nikki-for-concord/install
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/include.sh $(1)/etc/nikki-for-concord/scripts/include.sh
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/firewall_include.sh $(1)/etc/nikki-for-concord/scripts/firewall_include.sh
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/debug.sh $(1)/etc/nikki-for-concord/scripts/debug.sh
+	$(INSTALL_BIN) $(CURDIR)/files/scripts/update_core.sh $(1)/etc/nikki-for-concord/scripts/update_core.sh
 
 	$(INSTALL_BIN) $(CURDIR)/files/nftables/geoip_cn.nft $(1)/etc/nikki-for-concord/nftables/geoip_cn.nft
 	$(INSTALL_BIN) $(CURDIR)/files/nftables/geoip6_cn.nft $(1)/etc/nikki-for-concord/nftables/geoip6_cn.nft

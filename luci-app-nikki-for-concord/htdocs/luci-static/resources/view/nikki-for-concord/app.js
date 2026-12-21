@@ -84,6 +84,23 @@ return view.extend({
             return nikki.openDashboard();
         };
 
+        o = s.option(form.Button, 'update_core');
+        o.inputstyle = 'apply';
+        o.inputtitle = _('Update Core');
+        o.onclick = function () {
+            if (!window.confirm(_('Download and install the latest Concord core?'))) {
+                return Promise.resolve();
+            }
+            return nikki.updateCore().then(function (result) {
+                if (result && result.success) {
+                    window.location.reload();
+                } else {
+                    window.alert(_('Core update failed. Check the application log for details.'));
+                }
+                return result;
+            });
+        };
+
         s = m.section(form.NamedSection, 'config', 'config', _('App Config'));
 
         o = s.option(form.Flag, 'enabled', _('Enable'));
@@ -126,6 +143,10 @@ return view.extend({
         o = s.option(form.Value, 'core_home', _('Core Home'));
         o.placeholder = '/etc/nikki-for-concord/run';
         o.default = '/etc/nikki-for-concord/run';
+        o.rmempty = false;
+
+        o = s.option(form.Flag, 'auto_download_core', _('Auto Download Core'));
+        o.default = '1';
         o.rmempty = false;
 
         s = m.section(form.NamedSection, 'procd', 'procd', _('procd Config'));

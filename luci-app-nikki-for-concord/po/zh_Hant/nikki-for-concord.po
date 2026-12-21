@@ -1141,3 +1141,15 @@ msgstr "使用者名稱"
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:128
 msgid "procd Config"
 msgstr "procd 設定"
+
+msgid "Update Core"
+msgstr "更新內核"
+
+msgid "Auto Download Core"
+msgstr "自動下載內核"
+
+msgid "Download and install the latest Concord core?"
+msgstr "下載並安裝最新的 Concord 內核？"
+
+msgid "Core update failed. Check the application log for details."
+msgstr "內核更新失敗，請查看應用日誌。"

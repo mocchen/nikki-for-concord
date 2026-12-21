@@ -11,20 +11,25 @@
 - Concord 核心：[https://github.com/concord-net/concord/releases](https://github.com/concord-net/concord/releases)
 - Dashboard 控制面板：[https://github.com/mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard)
 
-## 核心需要手动准备（不会自动下载）
+## 核心下载与更新
 
-`nikki-for-concord` 软件包**只包含 OpenWrt 管理脚本和 LuCI 页面，不包含 Concord 核心二进制，也不会自动下载或安装内核**。它不像原版 Nikki 那样通过依赖安装 mihomo。请从上面的 [Concord Releases](https://github.com/concord-net/concord/releases) 下载适合路由器架构的版本。
+`nikki-for-concord` 不包含 Concord 核心，但在 `aarch64` 和 `x86_64` 的 OpenWrt 上支持自动下载官方最新的 Linux musl 稳定版。默认 `auto_download_core=1`：启动时如果 `core_binary` 不存在或不可执行，Nikki 会从 [concord-net/concord](https://github.com/concord-net/concord/releases) 获取最新稳定版，校验 SHA-256，把 `concord` 和 `libconcord_tsnet.so` 安装到 `core_binary` 所在目录，然后继续启动。也可以在 LuCI 的 **Nikki for Concord -> App Config** 中点击 **Update Core**，或执行 `/etc/init.d/nikki-for-concord update_core` 手动下载/更新。
 
-安装软件包后，必须把 `core_binary` 指向一个与路由器架构匹配、具有可执行权限的 Concord 二进制。默认路径 `/usr/bin/concord` 不存在时，启动日志会显示 `Core is not executable.`，然后退出。
+自动下载目前只支持 `aarch64` 和 `x86_64`；其他架构请手动安装。要关闭自动下载，可设置：
 
-示例（按自己的实际路径修改）：
+```sh
+uci set nikki-for-concord.config.auto_download_core='0'
+uci commit nikki-for-concord
+```
+
+手动安装时，把 `core_binary` 指向一个与路由器架构匹配、具有可执行权限的 Concord 二进制。若 `auto_download_core=0` 且默认路径 `/usr/bin/concord` 不存在，启动日志会显示 `Core is not executable.`，然后退出。示例（按自己的实际路径修改）：
 
 ```sh
 mkdir -p /root/concord
 cp /path/to/concord /root/concord/concord
 chmod +x /root/concord/concord
 
-# 如果使用的 Concord 发行包带有 libconcord_tsnet.so，请放在 concord 同目录
+# 官方 tar.gz 发行包已带 libconcord_tsnet.so，请和 concord 放在同目录
 # cp /path/to/libconcord_tsnet.so /root/concord/
 
 uci set nikki-for-concord.config.core_binary='/root/concord/concord'
@@ -33,15 +38,15 @@ uci commit nikki-for-concord
 /etc/init.d/nikki-for-concord restart
 ```
 
-`libconcord_tsnet.so` 是可选的 Tailscale 组件，普通 `cargo build` 只会把它生成到 `target/.../build/concord-tsnet-*/out/`，不会自动复制到 `concord` 同目录。需要 Tailscale 时，请用 `cargo xtask dist --target <triple> --out <dir>` 构建完整发行目录，或把构建目录里的该文件复制到 `concord` 旁边。编译时缺少适配的 Go 工具链或 C 编译器/cgo 时，构建脚本会跳过它，只打印 warning；可设置 `CONCORD_TSNET_REQUIRED=1` 强制要求生成。不使用 `mesh.tailscale` 时不需要该库。
+`libconcord_tsnet.so` 是可选的 Tailscale 组件，官方 `.tar.gz` 发行包已包含它。自行编译时，普通 `cargo build` 只会把它生成到 `target/.../build/concord-tsnet-*/out/`，不会自动复制到 `concord` 同目录；需要 Tailscale 时，请用 `cargo xtask dist --target <triple> --out <dir>` 构建完整发行目录，或把构建目录里的该文件复制到 `concord` 旁边。编译时缺少适配的 Go 工具链或 C 编译器/cgo 时，构建脚本会跳过它，只打印 warning；可设置 `CONCORD_TSNET_REQUIRED=1` 强制要求生成。不使用 `mesh.tailscale` 时不需要该库。
 
 ## 环境要求
 
 - OpenWrt >= 24.10
 - Linux Kernel >= 5.13
 - firewall4
-- 自行准备的 Concord 二进制（见上一节；本仓库不提供核心包，也不会自动下载）
-- 使用官方 Linux musl 构建时，另需 `libstdcpp6` 和 `libgcc1`（OpenWrt 包名）
+- 可自动下载的 Concord 核心，或在其他架构上自行准备（见上一节）
+- 官方 Linux musl 构建需要 `libstdcpp6` 和 `libgcc1`（OpenWrt 包名，已加入软件包依赖）
 
 ## 配置 Concord
 
@@ -77,7 +82,7 @@ Concord 不提供 Mihomo 的 `/ui/` 和 `/upgrade/ui`。**打开面板** 按钮�
 
 ## 与上游 Nikki 的差异
 
-- 移除 `mihomo-meta` 和 `mihomo-alpha` 包；Nikki 不包含、不会下载 Concord 二进制，需手动准备并配置 `core_binary`。
+- 移除 `mihomo-meta` 和 `mihomo-alpha` 包；Nikki 不包含 Concord 核心，但在 `aarch64` / `x86_64` 上会在核心缺失时自动下载官方 musl 版本，也可手动更新。
 - 新包名是 `nikki-for-concord` 和 `luci-app-nikki-for-concord`；UCI、init、日志目录、LuCI 菜单和 rpcd 对象都使用独立命名，不会覆盖原版 Nikki。
 - 不支持 API TLS（`external-controller-tls`、`tls`）和 Mihomo 的 external UI 配置。
 - 移除 Go 运行时选项（`GOMAXPROCS`、`GOMEMLIMIT`、`SAFE_PATHS`、`QUIC_GO_DISABLE_*`、`SKIP_SYSTEM_IPV6_CHECK`）。
@@ -98,7 +103,7 @@ make package/luci-app-nikki-for-concord/compile V=s
 
 编译结果位于 `bin/packages/your_architecture/nikki`。
 
-安装 `nikki-for-concord`、`luci-app-nikki-for-concord` 和可选的 `luci-i18n-nikki-for-concord-zh-cn`，然后放置 Concord 二进制并设置 `core_binary` / `core_home`。
+安装 `nikki-for-concord`、`luci-app-nikki-for-concord` 和可选的 `luci-i18n-nikki-for-concord-zh-cn`。在 `aarch64` / `x86_64` 上，缺少核心时默认会自动下载；也可手动放置 Concord 二进制并设置 `core_binary` / `core_home`。
 
 安装可以和原版 Nikki 共存，但**不要同时启用两个服务**：默认监听端口仍相同（mixed 7890、API 9090、DNS 1053 等）。要同时运行，需要分别修改端口、DNS、TUN 网卡和防火墙配置。
 
@@ -114,6 +119,8 @@ make package/luci-app-nikki-for-concord/compile V=s
 - kmod-nft-tproxy
 - kmod-tun
 - kmod-dummy
+- libgcc1
+- libstdcpp6
 
 ## 许可证和致谢
 

@@ -72,6 +72,12 @@ const methods = {
 			return { success: success };
 		}
 	},
+	update_core: {
+		call: function() {
+			const success = system(['service', 'nikki-for-concord', 'update_core']) == 0;
+			return { success: success };
+		}
+	},
 	api: {
 		args: { method: 'method', path: 'path', query: 'query', body: 'body' },
 		call: function(req) {

@@ -45,6 +45,12 @@ const callNikkiUpdateSubscription = rpc.declare({
     expect: { '': {} }
 });
 
+const callNikkiUpdateCore = rpc.declare({
+    object: 'luci.nikki_for_concord',
+    method: 'update_core',
+    expect: { '': {} }
+});
+
 const callNikkiGetIdentifiers = rpc.declare({
     object: 'luci.nikki_for_concord',
     method: 'get_identifiers',
@@ -136,6 +142,10 @@ return baseclass.extend({
 
     updateSubscription: function (section_id) {
         return callNikkiUpdateSubscription(section_id);
+    },
+
+    updateCore: function () {
+        return callNikkiUpdateCore();
     },
 
     openDashboard: async function () {
