@@ -63,6 +63,28 @@ Installing the plugin only installs the plugin, LuCI pages and dependencies. It 
    ```
 
    `apk` / `opkg` installs the dependencies declared by the packages from the router's configured official feeds automatically (feed access is required; run `apk update` / `opkg update` first if needed). If uploading individually in LuCI under **System -> Software -> Upload Package**, install `nikki-for-concord` first, then `luci-app-nikki-for-concord` and the language packages.
+
+   To install only one language pack, for example Simplified Chinese, use the following commands instead of installing every package:
+
+   OpenWrt 25.12 (`apk`):
+
+   ```sh
+   apk add --allow-untrusted \
+     /tmp/nikki-for-concord/nikki-for-concord-*.apk \
+     /tmp/nikki-for-concord/luci-app-nikki-for-concord-*.apk \
+     /tmp/nikki-for-concord/luci-i18n-nikki-for-concord-zh-cn-*.apk
+   ```
+
+   OpenWrt 24.10 (`opkg`):
+
+   ```sh
+   opkg install \
+     /tmp/nikki-for-concord/nikki-for-concord_*.ipk \
+     /tmp/nikki-for-concord/luci-app-nikki-for-concord_*.ipk \
+     /tmp/nikki-for-concord/luci-i18n-nikki-for-concord-zh-cn_*.ipk
+   ```
+
+   For another language, replace `zh-cn` with `zh-tw`, `es`, or `ru`.
 3. Refresh LuCI and open **Services -> Nikki for Concord**.
 4. Add or import a profile on the **Profile** page (or add a subscription and click **Update**).
 5. In **App Config**, select the profile (you can also set **GitHub Download Accelerator** first), enable **Enable** and save.

@@ -63,6 +63,28 @@ uci commit nikki-for-concord
    ```
 
    通过 `apk` / `opkg` 安装时，包声明的依赖会从路由器已配置的官方软件源自动安装（需要能访问软件源；可先执行 `apk update` / `opkg update`）。如果通过 LuCI 的 **System -> Software -> Upload Package** 单独上传，请先安装 `nikki-for-concord`，再安装 `luci-app-nikki-for-concord` 和语言包。
+
+   如果只安装单个语言包，以简体中文为例，可以用下面的命令代替上面的整包安装：
+
+   OpenWrt 25.12（`apk`）：
+
+   ```sh
+   apk add --allow-untrusted \
+     /tmp/nikki-for-concord/nikki-for-concord-*.apk \
+     /tmp/nikki-for-concord/luci-app-nikki-for-concord-*.apk \
+     /tmp/nikki-for-concord/luci-i18n-nikki-for-concord-zh-cn-*.apk
+   ```
+
+   OpenWrt 24.10（`opkg`）：
+
+   ```sh
+   opkg install \
+     /tmp/nikki-for-concord/nikki-for-concord_*.ipk \
+     /tmp/nikki-for-concord/luci-app-nikki-for-concord_*.ipk \
+     /tmp/nikki-for-concord/luci-i18n-nikki-for-concord-zh-cn_*.ipk
+   ```
+
+   其他语言把 `zh-cn` 换成 `zh-tw`、`es` 或 `ru` 即可。
 3. 刷新 LuCI，进入 **Services -> Nikki for Concord**。
 4. 在 **Profile** 页面添加或导入配置（也可以添加订阅并点击 **Update**）。
 5. 到 **App Config** 选择 Profile（也可以先填写 **GitHub Download Accelerator**），勾选 **Enable** 并保存应用。
