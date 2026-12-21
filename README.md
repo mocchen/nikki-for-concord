@@ -8,12 +8,12 @@
 
 ## 下载地址
 
-- Concord 核心：[https://github.com/mocchen/concord/releases](https://github.com/mocchen/concord/releases)
+- Concord 核心：[https://github.com/concord-net/concord/releases](https://github.com/concord-net/concord/releases)
 - Dashboard 控制面板：[https://github.com/mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard)
 
 ## 核心需要手动准备（不会自动下载）
 
-`nikki-for-concord` 软件包**只包含 OpenWrt 管理脚本和 LuCI 页面，不包含 Concord 核心二进制，也不会自动下载或安装内核**。它不像原版 Nikki 那样通过依赖安装 mihomo。请从上面的 [Concord Releases](https://github.com/mocchen/concord/releases) 下载适合路由器架构的版本。
+`nikki-for-concord` 软件包**只包含 OpenWrt 管理脚本和 LuCI 页面，不包含 Concord 核心二进制，也不会自动下载或安装内核**。它不像原版 Nikki 那样通过依赖安装 mihomo。请从上面的 [Concord Releases](https://github.com/concord-net/concord/releases) 下载适合路由器架构的版本。
 
 安装软件包后，必须把 `core_binary` 指向一个与路由器架构匹配、具有可执行权限的 Concord 二进制。默认路径 `/usr/bin/concord` 不存在时，启动日志会显示 `Core is not executable.`，然后退出。
 

@@ -8,12 +8,12 @@ The firewall, access control, profile/subscription management, mixin and LuCI pa
 
 ## Downloads
 
-- Concord core: [https://github.com/mocchen/concord/releases](https://github.com/mocchen/concord/releases)
+- Concord core: [https://github.com/concord-net/concord/releases](https://github.com/concord-net/concord/releases)
 - Dashboard: [https://github.com/mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard)
 
 ## The core is not included and is not downloaded
 
-The `nikki-for-concord` package **only contains the OpenWrt management scripts and LuCI pages**. It does not contain a Concord binary and does not download or install a core automatically. Unlike upstream Nikki, it does not pull mihomo as a dependency. Download the build for your router architecture from the [Concord Releases](https://github.com/mocchen/concord/releases) link above.
+The `nikki-for-concord` package **only contains the OpenWrt management scripts and LuCI pages**. It does not contain a Concord binary and does not download or install a core automatically. Unlike upstream Nikki, it does not pull mihomo as a dependency. Download the build for your router architecture from the [Concord Releases](https://github.com/concord-net/concord/releases) link above.
 
 After installing the packages, set `core_binary` to a Concord binary that matches the router architecture and is executable. If the default `/usr/bin/concord` does not exist, startup logs `Core is not executable.` and exits.
 
