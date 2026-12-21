@@ -20,6 +20,52 @@ uci set nikki-for-concord.config.github_accelerate_url='https://gh-proxy.com/'
 uci commit nikki-for-concord
 ```
 
+## 环境要求
+
+- OpenWrt >= 24.10
+- Linux Kernel >= 5.13
+- firewall4
+- 可自动下载的 Concord 核心，或在其他架构上自行准备（见下文「核心下载与更新」）
+- 官方 Linux musl 构建需要 `libstdcpp6` 和 `libgcc1`（OpenWrt 包名，已加入软件包依赖）
+
+## 安装插件
+
+安装流程概览：**安装插件 → 添加 Profile → 启用并保存 → 自动下载核心 → 自动下载 Dashboard → 校验并启动核心**。
+
+安装插件时只会安装插件、LuCI 页面和依赖，不会立即下载 Concord 核心或 Dashboard；它们会在启用并启动服务时自动下载。
+
+1. 打开 [Releases](https://github.com/mocchen/nikki-for-concord/releases)，按路由器架构和 OpenWrt 版本下载对应的 `.tar.gz`：
+   - `aarch64_generic`：常见 ARM64 设备（如 u30）
+   - `x86_64`：x86_64 设备
+   - `openwrt-25.12` 使用 `.apk` 包，`openwrt-24.10` 使用 `.ipk` 包
+
+   可以用 `uname -m` 和 `cat /etc/openwrt_release` 查看架构和版本。
+2. 把归档上传到路由器并解压。以 u30（`aarch64_generic`、OpenWrt 25.12）为例：
+
+   ```sh
+   mkdir -p /tmp/nikki-for-concord
+   tar -xzf nikki-for-concord-aarch64_generic-openwrt-25.12.tar.gz -C /tmp/nikki-for-concord
+   apk add --allow-untrusted /tmp/nikki-for-concord/*.apk
+   ```
+
+   OpenWrt 24.10 使用 `opkg`：
+
+   ```sh
+   opkg install /tmp/nikki-for-concord/*.ipk
+   ```
+
+   通过 `apk` / `opkg` 安装时，包声明的依赖会从路由器已配置的官方软件源自动安装（需要能访问软件源；可先执行 `apk update` / `opkg update`）。如果通过 LuCI 的 **System -> Software -> Upload Package** 单独上传，请先安装 `nikki-for-concord`，再安装 `luci-app-nikki-for-concord` 和语言包。
+3. 刷新 LuCI，进入 **Services -> Nikki for Concord**。
+4. 在 **Profile** 页面添加或导入配置（也可以添加订阅并点击 **Update**）。
+5. 到 **App Config** 选择 Profile（也可以先填写 **GitHub Download Accelerator**），勾选 **Enable** 并保存应用。
+6. 保存后服务启动。首次启用且对应文件不存在时，会按顺序自动：
+   - 下载并安装 Concord 核心（`auto_download_core=1`）
+   - 下载并安装 Dashboard（`auto_download_dashboard=1`）
+   - 生成 Profile 配置、运行校验并启动核心
+
+   下载是在服务启动过程中同步完成的，不是在安装软件包时下载，也不是独立的后台任务。首次可能需要等待几秒到十几秒，可在 **Log -> App Log** 查看进度。`aarch64` / `x86_64` 以外的架构需要自行准备核心。
+7. 核心和 Dashboard 已存在时，后续启动不会重复下载。在 **App Config** 点击 **Update Core** / **Update Dashboard**，或执行 `/etc/init.d/nikki-for-concord update_core` / `update_dashboard` 可手动更新。
+
 ## 核心下载与更新
 
 `nikki-for-concord` 不包含 Concord 核心，但在 `aarch64` 和 `x86_64` 的 OpenWrt 上支持自动下载官方最新的 Linux musl 稳定版。默认 `auto_download_core=1`：启动时如果 `core_binary` 不存在或不可执行，Nikki 会从 [concord-net/concord](https://github.com/concord-net/concord/releases) 获取最新稳定版，校验 SHA-256，把 `concord` 和 `libconcord_tsnet.so` 安装到 `core_binary` 所在目录，然后继续启动。也可以在 LuCI 的 **Nikki for Concord -> App Config** 中点击 **Update Core**，或执行 `/etc/init.d/nikki-for-concord update_core` 手动下载/更新。
@@ -48,41 +94,6 @@ uci commit nikki-for-concord
 ```
 
 `libconcord_tsnet.so` 是可选的 Tailscale 组件，官方 `.tar.gz` 发行包已包含它。自行编译时，普通 `cargo build` 只会把它生成到 `target/.../build/concord-tsnet-*/out/`，不会自动复制到 `concord` 同目录；需要 Tailscale 时，请用 `cargo xtask dist --target <triple> --out <dir>` 构建完整发行目录，或把构建目录里的该文件复制到 `concord` 旁边。编译时缺少适配的 Go 工具链或 C 编译器/cgo 时，构建脚本会跳过它，只打印 warning；可设置 `CONCORD_TSNET_REQUIRED=1` 强制要求生成。不使用 `mesh.tailscale` 时不需要该库。
-
-## 环境要求
-
-- OpenWrt >= 24.10
-- Linux Kernel >= 5.13
-- firewall4
-- 可自动下载的 Concord 核心，或在其他架构上自行准备（见上一节）
-- 官方 Linux musl 构建需要 `libstdcpp6` 和 `libgcc1`（OpenWrt 包名，已加入软件包依赖）
-
-## 安装插件
-
-1. 打开 [Releases](https://github.com/mocchen/nikki-for-concord/releases)，按路由器架构和 OpenWrt 版本下载对应的 `.tar.gz`：
-   - `aarch64_generic`：常见 ARM64 设备（如 u30）
-   - `x86_64`：x86_64 设备
-   - `openwrt-25.12` 使用 `.apk` 包，`openwrt-24.10` 使用 `.ipk` 包
-
-   可以用 `uname -m` 和 `cat /etc/openwrt_release` 查看架构和版本。
-2. 把归档上传到路由器并解压。以 u30（`aarch64_generic`、OpenWrt 25.12）为例：
-
-   ```sh
-   mkdir -p /tmp/nikki-for-concord
-   tar -xzf nikki-for-concord-aarch64_generic-openwrt-25.12.tar.gz -C /tmp/nikki-for-concord
-   apk add --allow-untrusted /tmp/nikki-for-concord/*.apk
-   ```
-
-   OpenWrt 24.10 使用 `opkg`：
-
-   ```sh
-   opkg install /tmp/nikki-for-concord/*.ipk
-   ```
-
-   通过 `apk` / `opkg` 安装时，包声明的依赖会从路由器已配置的官方软件源自动安装（需要能访问软件源；可先执行 `apk update` / `opkg update`）。如果通过 LuCI 的 **System -> Software -> Upload Package** 单独上传，请先安装 `nikki-for-concord`，再安装 `luci-app-nikki-for-concord` 和语言包。
-3. 刷新 LuCI，进入 **Services -> Nikki for Concord**。
-4. 在 **Profile** 页面添加或导入配置（也可以添加订阅并点击 **Update**），然后到 **App Config** 选择 Profile、勾选 **Enable** 并保存应用。
-5. 服务启动时默认会自动下载最新的 Concord 核心和 Dashboard。也可以在 **App Config** 分别点击 **Update Core**、**Update Dashboard** 手动更新；`aarch64` / `x86_64` 以外的架构需要自行准备核心。
 
 ## 配置 Concord
 
