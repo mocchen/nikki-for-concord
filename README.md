@@ -37,9 +37,17 @@ uci commit nikki-for-concord
 1. 打开 [Releases](https://github.com/mocchen/nikki-for-concord/releases)，按路由器架构和 OpenWrt 版本下载对应的 `.tar.gz`：
    - `aarch64_generic`：常见 ARM64 设备（如 u30）
    - `x86_64`：x86_64 设备
-   - `openwrt-25.12` 使用 `.apk` 包，`openwrt-24.10` 使用 `.ipk` 包
+    - `openwrt-25.12` 使用 `.apk` 包，`openwrt-24.10` 使用 `.ipk` 包
 
    可以用 `uname -m` 和 `cat /etc/openwrt_release` 查看架构和版本。
+
+   归档内包含主插件 `nikki-for-concord`、LuCI 应用 `luci-app-nikki-for-concord`，以及以下可选语言包：
+   - `luci-i18n-nikki-for-concord-es`：西班牙语
+   - `luci-i18n-nikki-for-concord-ru`：俄语
+   - `luci-i18n-nikki-for-concord-zh-cn`：简体中文
+   - `luci-i18n-nikki-for-concord-zh-tw`：繁体中文
+
+   执行 `*.apk` / `*.ipk` 会把这些包全部安装；如果只需要一种界面语言，也可以只安装对应语言包。语言包不影响功能。
 2. 把归档上传到路由器并解压。以 u30（`aarch64_generic`、OpenWrt 25.12）为例：
 
    ```sh

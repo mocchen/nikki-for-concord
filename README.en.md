@@ -40,6 +40,14 @@ Installing the plugin only installs the plugin, LuCI pages and dependencies. It 
    - `openwrt-25.12` uses `.apk` packages; `openwrt-24.10` uses `.ipk` packages
 
    Check your architecture and version with `uname -m` and `cat /etc/openwrt_release`.
+
+   The archive contains the main `nikki-for-concord` package, the `luci-app-nikki-for-concord` LuCI app and these optional language packages:
+   - `luci-i18n-nikki-for-concord-es`: Spanish
+   - `luci-i18n-nikki-for-concord-ru`: Russian
+   - `luci-i18n-nikki-for-concord-zh-cn`: Simplified Chinese
+   - `luci-i18n-nikki-for-concord-zh-tw`: Traditional Chinese
+
+   Installing `*.apk` / `*.ipk` installs all of them; install only the language package you need if you prefer. Language packages are optional and do not affect functionality.
 2. Upload the archive to the router and extract it. For a u30 (`aarch64_generic`, OpenWrt 25.12):
 
    ```sh
