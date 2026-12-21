@@ -41,6 +41,7 @@ uci commit nikki-for-concord
 - Linux Kernel >= 5.13
 - firewall4
 - A Concord binary you provide yourself (see the section above; this repository ships no core package and never downloads one)
+- When using the official Linux musl builds, also install `libstdcpp6` and `libgcc1` (OpenWrt package names)
 
 ## Configure Concord
 

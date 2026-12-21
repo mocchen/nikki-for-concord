@@ -41,6 +41,7 @@ uci commit nikki-for-concord
 - Linux Kernel >= 5.13
 - firewall4
 - 自行准备的 Concord 二进制（见上一节；本仓库不提供核心包，也不会自动下载）
+- 使用官方 Linux musl 构建时，另需 `libstdcpp6` 和 `libgcc1`（OpenWrt 包名）
 
 ## 配置 Concord
 
