@@ -78,13 +78,22 @@ uci commit nikki-for-concord
 
 ## Dashboard
 
-Concord 不提供 Mihomo 的 `/ui/` 和 `/upgrade/ui`。**打开面板** 按钮会打开路由器 Web 服务的 `/dashboard`，URL 中不带 `api`、`secret` 或其他查询参数。点击按钮时，Nikki 会把根据当前访问地址生成的控制器地址（如 `http://<路由器地址>:9090`）写入同源 Dashboard 的浏览器 `localStorage`（键 `concord.dashboard.api`），所以无论通过哪个 IP 或主机名访问 OpenWrt 都能使用对应地址，同时不会把密钥放进 URL。Dashboard 的源码和文件从 [mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard) 获取，部署到 `/www/dashboard/`；首次使用或密钥变化时在面板连接设置中填写密钥。**更新面板** 按钮已移除。
+Nikki 适配 Concord v0.1.1 的 `external-ui`：把 Dashboard 文件放在 `core_home` 下的 `ui_path`（默认 `core_home/ui`），并在生成的运行配置中设置 `external-ui: ui`，由 Concord 在 `http://<路由器地址>:<API端口>/ui/` 提供。**打开面板** 按钮会使用当前访问地址和配置的 API 端口打开这个 `/ui/` 地址，URL 中不带 `api`、`secret` 或其他查询参数。Dashboard 与 API 同源，会自动识别控制器地址；首次使用或密钥变化时，在面板连接设置中填写并保存密钥即可。
+
+Dashboard 使用 [mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard) 的 `mochen` 分支。默认 `auto_download_dashboard=1`：启动时如果 `core_home/ui/index.html` 不存在，会自动下载该分支的静态文件。也可以在 **App Config** 点击 **Update Dashboard**，或执行 `/etc/init.d/nikki-for-concord update_dashboard` 手动更新；更新后会重启服务以重新加载 `external-ui`。该仓库没有 Release，所以直接从 GitHub 分支归档下载。要关闭自动下载：
+
+```sh
+uci set nikki-for-concord.config.auto_download_dashboard='0'
+uci commit nikki-for-concord
+```
+
+`external-ui-url` 不生效，面板由 Nikki 自己下载。`/ui/` 下的文件不需要密钥即可访问，请勿把密钥或其他私有文件放进该目录。
 
 ## 与上游 Nikki 的差异
 
 - 移除 `mihomo-meta` 和 `mihomo-alpha` 包；Nikki 不包含 Concord 核心，但在 `aarch64` / `x86_64` 上会在核心缺失时自动下载官方 musl 版本，也可手动更新。
 - 新包名是 `nikki-for-concord` 和 `luci-app-nikki-for-concord`；UCI、init、日志目录、LuCI 菜单和 rpcd 对象都使用独立命名，不会覆盖原版 Nikki。
-- 不支持 API TLS（`external-controller-tls`、`tls`）和 Mihomo 的 external UI 配置。
+- 不支持 API TLS（`external-controller-tls`、`tls`）；支持 Concord 的 `external-ui`（由核心在 `/ui/` 提供 Dashboard），但不支持 `external-ui-url`，面板由 Nikki 下载。
 - 移除 Go 运行时选项（`GOMAXPROCS`、`GOMEMLIMIT`、`SAFE_PATHS`、`QUIC_GO_DISABLE_*`、`SKIP_SYSTEM_IPV6_CHECK`）。
 - 不使用 `GeoIP.dat`/DAT 模式；GeoIP 使用 MMDB（`geoip.metadb` / `Country.mmdb`）。
 - 不再生成 `tun.stack`、`tun.gso`、`tun.gso-max-size`；Concord 使用自己的 TUN 实现。

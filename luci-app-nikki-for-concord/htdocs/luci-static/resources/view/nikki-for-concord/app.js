@@ -101,6 +101,23 @@ return view.extend({
             });
         };
 
+        o = s.option(form.Button, 'update_dashboard');
+        o.inputstyle = 'positive';
+        o.inputtitle = _('Update Dashboard');
+        o.onclick = function () {
+            if (!window.confirm(_('Download and update the dashboard from GitHub?'))) {
+                return Promise.resolve();
+            }
+            return nikki.updateDashboard().then(function (result) {
+                if (result && result.success) {
+                    window.location.reload();
+                } else {
+                    window.alert(_('Dashboard update failed. Check the application log for details.'));
+                }
+                return result;
+            });
+        };
+
         s = m.section(form.NamedSection, 'config', 'config', _('App Config'));
 
         o = s.option(form.Flag, 'enabled', _('Enable'));
@@ -146,6 +163,10 @@ return view.extend({
         o.rmempty = false;
 
         o = s.option(form.Flag, 'auto_download_core', _('Auto Download Core'));
+        o.default = '1';
+        o.rmempty = false;
+
+        o = s.option(form.Flag, 'auto_download_dashboard', _('Auto Download Dashboard'));
         o.default = '1';
         o.rmempty = false;
 

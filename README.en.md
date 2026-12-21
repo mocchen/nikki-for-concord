@@ -78,13 +78,22 @@ If `core_home` differs from `/etc/nikki-for-concord/run`, missing files in the r
 
 ## Dashboard
 
-Concord does not serve Mihomo's `/ui/` or `/upgrade/ui` endpoints. The **Open Dashboard** button opens `/dashboard` on the router's web server with no `api`, `secret`, or other query parameters in the URL. On click, Nikki writes the controller address derived from the current host (for example `http://<router-address>:9090`) into the same-origin Dashboard's browser `localStorage` (key `concord.dashboard.api`), so the correct address is used whether OpenWrt is reached through a different IP or hostname, while the secret stays out of the URL. Get the Dashboard files from [mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard), deploy them under `/www/dashboard/`, and enter the secret in the dashboard connection settings on first use or when the secret changes. The **Update Dashboard** button was removed.
+Nikki uses Concord v0.1.1's `external-ui` support: the Dashboard files live under `core_home` at `ui_path` (default `core_home/ui`), and the generated runtime configuration sets `external-ui: ui`, so Concord serves them at `http://<router-address>:<API-port>/ui/`. The **Open Dashboard** button opens that `/ui/` URL using the current host and configured API port, with no `api`, `secret`, or other query parameters. Because the Dashboard and API share an origin, the Dashboard detects the controller automatically; enter and save the secret in its connection settings on first use or when it changes.
+
+The Dashboard uses the `mochen` branch of [mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard). With the default `auto_download_dashboard=1`, if `core_home/ui/index.html` is missing at startup, its static files are downloaded from that branch automatically. You can also click **Update Dashboard** in **App Config** or run `/etc/init.d/nikki-for-concord update_dashboard` to update it; the service restarts afterwards to reload `external-ui`. The repository has no releases, so the GitHub branch archive is used. To disable automatic download:
+
+```sh
+uci set nikki-for-concord.config.auto_download_dashboard='0'
+uci commit nikki-for-concord
+```
+
+`external-ui-url` has no effect; Nikki downloads the dashboard itself. Files under `/ui/` are served without the controller secret, so do not put secrets or other private files in that directory.
 
 ## Differences from upstream Nikki
 
 - The `mihomo-meta` and `mihomo-alpha` packages were removed; Nikki does not bundle a Concord core, but on `aarch64` / `x86_64` it downloads the official musl build when the core is missing and can update it manually.
 - The packages are now `nikki-for-concord` and `luci-app-nikki-for-concord`; UCI, init, log directory, LuCI menu and rpcd object use their own names and do not overwrite upstream Nikki.
-- API TLS (`external-controller-tls`, `tls`) and Mihomo's external UI settings are not available.
+- API TLS (`external-controller-tls`, `tls`) is not available. Concord's `external-ui` is supported (the core serves the Dashboard at `/ui/`), but `external-ui-url` is not supported and Nikki downloads the dashboard itself.
 - Go runtime options (`GOMAXPROCS`, `GOMEMLIMIT`, `SAFE_PATHS`, `QUIC_GO_DISABLE_*`, `SKIP_SYSTEM_IPV6_CHECK`) were removed.
 - `GeoIP.dat` / DAT mode is not used; GeoIP uses MMDB (`geoip.metadb` / `Country.mmdb`).
 - `tun.stack`, `tun.gso` and `tun.gso-max-size` are not emitted; Concord uses its own TUN stack.

@@ -51,6 +51,12 @@ const callNikkiUpdateCore = rpc.declare({
     expect: { '': {} }
 });
 
+const callNikkiUpdateDashboard = rpc.declare({
+    object: 'luci.nikki_for_concord',
+    method: 'update_dashboard',
+    expect: { '': {} }
+});
+
 const callNikkiGetIdentifiers = rpc.declare({
     object: 'luci.nikki_for_concord',
     method: 'get_identifiers',
@@ -64,7 +70,7 @@ const callNikkiDebug = rpc.declare({
 });
 
 const homeDir = '/etc/nikki-for-concord';
-const dashboardPath = '/dashboard';
+const dashboardPath = '/ui/';
 const profilesDir = `${homeDir}/profiles`;
 const subscriptionsDir = `${homeDir}/subscriptions`;
 const mixinFilePath = `${homeDir}/mixin.yaml`;
@@ -148,6 +154,10 @@ return baseclass.extend({
         return callNikkiUpdateCore();
     },
 
+    updateDashboard: function () {
+        return callNikkiUpdateDashboard();
+    },
+
     openDashboard: async function () {
         const profile = await callNikkiProfile({
             'external-controller': null
@@ -158,16 +168,8 @@ return baseclass.extend({
         }
 
         const port = apiListen.substring(apiListen.lastIndexOf(':') + 1);
-        try {
-            window.localStorage.setItem(
-                'concord.dashboard.api',
-                `http://${window.location.hostname}:${port}`
-            );
-        } catch (error) {
-            // The dashboard still opens; the address can be set there manually.
-        }
-        const url = new URL(dashboardPath, window.location.origin);
-        setTimeout(function () { window.open(url.toString(), '_blank') }, 0);
+        const url = `http://${window.location.hostname}:${port}${dashboardPath}`;
+        setTimeout(function () { window.open(url, '_blank') }, 0);
 
         return Promise.resolve();
     },

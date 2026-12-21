@@ -10,6 +10,7 @@ PROG="/usr/bin/concord"
 
 extra_command 'update_subscription' 'Update subscription by section id'
 extra_command 'update_core' 'Download or update the Concord core'
+extra_command 'update_dashboard' 'Download or update the Concord dashboard'
 extra_command 'clear_logs' 'Clear logs if size exceeds the limit'
 
 sync_core_home() {
@@ -43,6 +44,27 @@ update_core() {
 		sleep 2
 		if ! pidof concord > /dev/null 2>&1; then
 			log "Core" "Core files were updated, but the service failed to start."
+			return 1
+		fi
+	fi
+	return 0
+}
+
+update_dashboard() {
+	prepare_files
+	if ! "$SH_DIR/update_dashboard.sh"; then
+		log "Dashboard" "Dashboard update failed."
+		return 1
+	fi
+
+	config_load nikki-for-concord
+	local enabled
+	config_get_bool enabled "config" "enabled" 0
+	if [ "$enabled" = 1 ]; then
+		/etc/init.d/nikki-for-concord restart > /dev/null 2>&1
+		sleep 2
+		if ! pidof concord > /dev/null 2>&1; then
+			log "Dashboard" "Dashboard files were updated, but the service failed to start."
 			return 1
 		fi
 	fi
@@ -108,6 +130,14 @@ start_service() {
 	config_get_bool test_profile "config" "test_profile" 0
 	config_get_bool core_only "config" "core_only" 0
 	config_get core_home "config" "core_home" "$RUN_DIR"
+	local ui_path auto_download_dashboard
+	config_get ui_path "mixin" "ui_path" "ui"
+	config_get_bool auto_download_dashboard "config" "auto_download_dashboard" 1
+	ui_path=${ui_path%/}
+	if [ "$auto_download_dashboard" = 1 ] && [ ! -f "$core_home/$ui_path/index.html" ]; then
+		log "Dashboard" "Dashboard files are missing; downloading the Concord dashboard."
+		"$SH_DIR/update_dashboard.sh" || true
+	fi
 	## procd config
 	### general
 	local fast_reload

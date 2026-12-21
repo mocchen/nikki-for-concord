@@ -26,6 +26,8 @@ config['disable-keep-alive'] = uci_bool(uci.get('nikki-for-concord', 'mixin', 'd
 config['keep-alive-idle'] = uci_int(uci.get('nikki-for-concord', 'mixin', 'tcp_keep_alive_idle'));
 config['keep-alive-interval'] = uci_int(uci.get('nikki-for-concord', 'mixin', 'tcp_keep_alive_interval'));
 
+const ui_path = uci.get('nikki-for-concord', 'mixin', 'ui_path') || 'ui';
+config['external-ui'] = ui_path;
 config['external-controller'] = uci.get('nikki-for-concord', 'mixin', 'api_listen');
 config['secret'] = uci.get('nikki-for-concord', 'mixin', 'api_secret');
 

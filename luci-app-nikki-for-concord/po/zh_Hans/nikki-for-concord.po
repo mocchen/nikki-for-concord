@@ -1165,3 +1165,12 @@ msgstr "下载并安装最新的 Concord 内核？"
 
 msgid "Core update failed. Check the application log for details."
 msgstr "内核更新失败，请查看应用日志。"
+
+msgid "Auto Download Dashboard"
+msgstr "自动下载面板"
+
+msgid "Download and update the dashboard from GitHub?"
+msgstr "从 GitHub 下载并更新面板？"
+
+msgid "Dashboard update failed. Check the application log for details."
+msgstr "面板更新失败，请查看应用日志。"
