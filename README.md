@@ -11,6 +11,13 @@
 - Concord 核心：[https://github.com/concord-net/concord/releases](https://github.com/concord-net/concord/releases)
 - Dashboard 控制面板：[https://github.com/mocchen/Concord-control-dashboard/releases](https://github.com/mocchen/Concord-control-dashboard/releases)
 
+核心和 Dashboard 的 Release 下载默认直连 GitHub。如果下载较慢，可以在 **Nikki for Concord -> App Config -> GitHub Download Accelerator** 中填入加速链接前缀（例如 `https://gh-proxy.com/`），Nikki 会把下载地址替换为 `<前缀>/<GitHub Release 文件地址>`，并在下载后继续校验 SHA-256；留空则直连 GitHub。这个设置同时作用于核心和 Dashboard 的下载，Release 元数据请求仍直接访问 `api.github.com`。也可以用 UCI 配置：
+
+```sh
+uci set nikki-for-concord.config.github_accelerate_url='https://gh-proxy.com/'
+uci commit nikki-for-concord
+```
+
 ## 核心下载与更新
 
 `nikki-for-concord` 不包含 Concord 核心，但在 `aarch64` 和 `x86_64` 的 OpenWrt 上支持自动下载官方最新的 Linux musl 稳定版。默认 `auto_download_core=1`：启动时如果 `core_binary` 不存在或不可执行，Nikki 会从 [concord-net/concord](https://github.com/concord-net/concord/releases) 获取最新稳定版，校验 SHA-256，把 `concord` 和 `libconcord_tsnet.so` 安装到 `core_binary` 所在目录，然后继续启动。也可以在 LuCI 的 **Nikki for Concord -> App Config** 中点击 **Update Core**，或执行 `/etc/init.d/nikki-for-concord update_core` 手动下载/更新。

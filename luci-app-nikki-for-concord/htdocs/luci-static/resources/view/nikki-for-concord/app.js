@@ -170,6 +170,10 @@ return view.extend({
         o.default = '1';
         o.rmempty = false;
 
+        o = s.option(form.Value, 'github_accelerate_url', _('GitHub Download Accelerator'));
+        o.placeholder = 'https://gh-proxy.com/';
+        o.rmempty = true;
+
         s = m.section(form.NamedSection, 'procd', 'procd', _('procd Config'));
 
         s.tab('general', _('General Config'));

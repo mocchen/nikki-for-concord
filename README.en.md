@@ -11,6 +11,13 @@ The firewall, access control, profile/subscription management, mixin and LuCI pa
 - Concord core: [https://github.com/concord-net/concord/releases](https://github.com/concord-net/concord/releases)
 - Dashboard: [https://github.com/mocchen/Concord-control-dashboard/releases](https://github.com/mocchen/Concord-control-dashboard/releases)
 
+Core and Dashboard release downloads use GitHub directly by default. If GitHub is slow, set an accelerator URL prefix in **Nikki for Concord -> App Config -> GitHub Download Accelerator** (for example `https://gh-proxy.com/`). Nikki turns the download URL into `<prefix>/<GitHub release asset URL>` and still verifies its SHA-256 after downloading; leave it empty to use GitHub directly. The setting applies to both core and Dashboard downloads; release metadata requests still go directly to `api.github.com`. UCI equivalent:
+
+```sh
+uci set nikki-for-concord.config.github_accelerate_url='https://gh-proxy.com/'
+uci commit nikki-for-concord
+```
+
 ## Core download and updates
 
 `nikki-for-concord` does not bundle a Concord core, but on `aarch64` and `x86_64` OpenWrt it can automatically download the latest official Linux musl stable build. With the default `auto_download_core=1`, if `core_binary` is missing or not executable at startup, Nikki gets the latest stable release from [concord-net/concord](https://github.com/concord-net/concord/releases), verifies its SHA-256, installs `concord` and `libconcord_tsnet.so` in the directory of `core_binary`, and continues starting. You can also click **Update Core** in LuCI under **Nikki for Concord -> App Config**, or run `/etc/init.d/nikki-for-concord update_core` to download or update it manually.

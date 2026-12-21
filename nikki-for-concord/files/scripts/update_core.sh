@@ -17,6 +17,7 @@ trap cleanup EXIT INT TERM
 config_load nikki-for-concord
 
 config_get core_binary "config" "core_binary" "/usr/bin/concord"
+config_get github_accelerate_url "config" "github_accelerate_url"
 if [ -z "$core_binary" ]; then
 	core_binary="/usr/bin/concord"
 fi
@@ -67,6 +68,16 @@ expected=${digest#sha256:}
 if [ -z "$release_tag" ] || [ -z "$asset_name" ] || [ -z "$asset_url" ]; then
 	log "Core" "No compatible Concord musl release was found for $arch."
 	exit 1
+fi
+if [ -n "$github_accelerate_url" ]; then
+	case "$github_accelerate_url" in
+		http://*|https://*) ;;
+		*)
+			log "Core" "github_accelerate_url must be an http(s) URL."
+			exit 1
+			;;
+	esac
+	asset_url="${github_accelerate_url%/}/$asset_url"
 fi
 case "$expected" in
 	*[!0-9a-f]*)

@@ -1162,3 +1162,6 @@ msgstr "從 GitHub 下載並更新面板？"
 
 msgid "Dashboard update failed. Check the application log for details."
 msgstr "面板更新失敗，請查看應用日誌。"
+
+msgid "GitHub Download Accelerator"
+msgstr "GitHub 下載加速位址"

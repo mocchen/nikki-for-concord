@@ -18,6 +18,7 @@ config_load nikki-for-concord
 
 config_get core_home "config" "core_home" "$RUN_DIR"
 config_get ui_path "mixin" "ui_path" "ui"
+config_get github_accelerate_url "config" "github_accelerate_url"
 [ -n "$core_home" ] || core_home="$RUN_DIR"
 [ -n "$ui_path" ] || ui_path="ui"
 ui_path=${ui_path%/}
@@ -68,6 +69,16 @@ expected=${digest#sha256:}
 if [ -z "$release_tag" ] || [ -z "$asset_name" ] || [ -z "$asset_url" ]; then
 	log "Dashboard" "No Concord dashboard ZIP release asset was found."
 	exit 1
+fi
+if [ -n "$github_accelerate_url" ]; then
+	case "$github_accelerate_url" in
+		http://*|https://*) ;;
+		*)
+			log "Dashboard" "github_accelerate_url must be an http(s) URL."
+			exit 1
+			;;
+	esac
+	asset_url="${github_accelerate_url%/}/$asset_url"
 fi
 case "$expected" in
 	*[!0-9a-f]*)
