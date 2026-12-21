@@ -11,7 +11,9 @@ The firewall, access control, profile/subscription management, mixin and LuCI pa
 - Concord core: [https://github.com/concord-net/concord/releases](https://github.com/concord-net/concord/releases)
 - Dashboard: [https://github.com/mocchen/Concord-control-dashboard/releases](https://github.com/mocchen/Concord-control-dashboard/releases)
 
-Core and Dashboard release downloads use GitHub directly by default. If GitHub is slow, set an accelerator URL prefix in **Nikki for Concord -> App Config -> GitHub Download Accelerator** (for example `https://gh-proxy.com/`). Nikki turns the download URL into `<prefix>/<GitHub release asset URL>` and still verifies its SHA-256 after downloading; leave it empty to use GitHub directly. The setting applies to both core and Dashboard downloads; release metadata requests still go directly to `api.github.com`. UCI equivalent:
+### Slow downloads? Use an accelerator
+
+Core and Dashboard release downloads use GitHub directly by default. If downloads are slow or fail, set the **GitHub Download Accelerator** field in **Nikki for Concord -> App Config** to an accelerator URL prefix (for example `https://gh-proxy.com/`). Nikki turns the download URL into `<prefix>/<GitHub release asset URL>` and still verifies its SHA-256 after downloading; leave it empty to use GitHub directly. The setting applies to both core and Dashboard downloads; release metadata requests still go directly to `api.github.com`. UCI equivalent:
 
 ```sh
 uci set nikki-for-concord.config.github_accelerate_url='https://gh-proxy.com/'

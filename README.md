@@ -11,7 +11,9 @@
 - Concord 核心：[https://github.com/concord-net/concord/releases](https://github.com/concord-net/concord/releases)
 - Dashboard 控制面板：[https://github.com/mocchen/Concord-control-dashboard/releases](https://github.com/mocchen/Concord-control-dashboard/releases)
 
-核心和 Dashboard 的 Release 下载默认直连 GitHub。如果下载较慢，可以在 **Nikki for Concord -> App Config -> GitHub Download Accelerator** 中填入加速链接前缀（例如 `https://gh-proxy.com/`），Nikki 会把下载地址替换为 `<前缀>/<GitHub Release 文件地址>`，并在下载后继续校验 SHA-256；留空则直连 GitHub。这个设置同时作用于核心和 Dashboard 的下载，Release 元数据请求仍直接访问 `api.github.com`。也可以用 UCI 配置：
+### 下载太慢？使用加速链接
+
+核心和 Dashboard 的 Release 下载默认直连 GitHub。如果下载速度慢或失败，可以在 **Nikki for Concord -> App Config** 中把 **GitHub Download Accelerator** 填成加速链接前缀（例如 `https://gh-proxy.com/`），Nikki 会把下载地址替换为 `<前缀>/<GitHub Release 文件地址>`，并在下载后继续校验 SHA-256；留空则直连 GitHub。这个设置同时作用于核心和 Dashboard 的下载，Release 元数据请求仍直接访问 `api.github.com`。也可以用 UCI 配置：
 
 ```sh
 uci set nikki-for-concord.config.github_accelerate_url='https://gh-proxy.com/'
