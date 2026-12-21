@@ -9,7 +9,7 @@ The firewall, access control, profile/subscription management, mixin and LuCI pa
 ## Downloads
 
 - Concord core: [https://github.com/concord-net/concord/releases](https://github.com/concord-net/concord/releases)
-- Dashboard: [https://github.com/mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard)
+- Dashboard: [https://github.com/mocchen/Concord-control-dashboard/releases](https://github.com/mocchen/Concord-control-dashboard/releases)
 
 ## Core download and updates
 
@@ -80,7 +80,7 @@ If `core_home` differs from `/etc/nikki-for-concord/run`, missing files in the r
 
 Nikki uses Concord v0.1.1's `external-ui` support: the Dashboard files live under `core_home` at `ui_path` (default `core_home/ui`), and the generated runtime configuration sets `external-ui: ui`, so Concord serves them at `http://<router-address>:<API-port>/ui/`. The **Open Dashboard** button opens that `/ui/` URL using the current host and configured API port, with no `api`, `secret`, or other query parameters. Because the Dashboard and API share an origin, the Dashboard detects the controller automatically; enter and save the secret in its connection settings on first use or when it changes.
 
-The Dashboard uses the `mochen` branch of [mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard). With the default `auto_download_dashboard=1`, if `core_home/ui/index.html` is missing at startup, its static files are downloaded from that branch automatically. You can also click **Update Dashboard** in **App Config** or run `/etc/init.d/nikki-for-concord update_dashboard` to update it; the service restarts afterwards to reload `external-ui`. The repository has no releases, so the GitHub branch archive is used. To disable automatic download:
+The Dashboard uses the latest Release ZIP from [mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard). With the default `auto_download_dashboard=1`, if `core_home/ui/index.html` is missing at startup, Nikki gets the latest stable Release, verifies its SHA-256 and installs the static files. You can also click **Update Dashboard** in **App Config** or run `/etc/init.d/nikki-for-concord update_dashboard` to update it; the service restarts afterwards to reload `external-ui`. To disable automatic download:
 
 ```sh
 uci set nikki-for-concord.config.auto_download_dashboard='0'

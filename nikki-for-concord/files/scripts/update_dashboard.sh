@@ -4,7 +4,7 @@
 . "/lib/functions.sh"
 
 DASHBOARD_UPDATE_DIR="$TEMP_DIR/dashboard-update"
-DASHBOARD_ARCHIVE_URL="https://github.com/mocchen/Concord-control-dashboard/archive/refs/heads/mochen.tar.gz"
+DASHBOARD_RELEASE_API_URL="https://api.github.com/repos/mocchen/Concord-control-dashboard/releases/latest"
 
 cleanup() {
 	rm -rf "$DASHBOARD_UPDATE_DIR"
@@ -39,7 +39,7 @@ esac
 ui_dir="$core_home/$ui_path"
 stage_dir="$ui_dir.updating"
 previous_dir="$ui_dir.previous"
-archive="$DASHBOARD_UPDATE_DIR/dashboard.tar.gz"
+archive="$DASHBOARD_UPDATE_DIR/dashboard.zip"
 extract_dir="$DASHBOARD_UPDATE_DIR/extracted"
 
 rm -rf "$DASHBOARD_UPDATE_DIR" "$stage_dir" "$previous_dir"
@@ -48,25 +48,66 @@ mkdir -p "$extract_dir" || {
 	exit 1
 }
 
-log "Dashboard" "Downloading the Concord dashboard."
-if ! curl -fsSL --connect-timeout 15 --max-time 120 --retry 3 --retry-delay 2 \
-	-A "nikki-for-concord" -o "$archive" "$DASHBOARD_ARCHIVE_URL"; then
-	log "Dashboard" "Failed to download the Concord dashboard."
+log "Dashboard" "Checking the latest Concord dashboard release."
+if ! curl -fsSL --connect-timeout 15 --max-time 60 --retry 2 --retry-delay 2 \
+	-A "nikki-for-concord" -H "Accept: application/vnd.github+json" \
+	-o "$DASHBOARD_UPDATE_DIR/release.json" "$DASHBOARD_RELEASE_API_URL"; then
+	log "Dashboard" "Failed to fetch the latest Concord dashboard release information."
 	exit 1
 fi
 
-if ! tar -xzf "$archive" -C "$extract_dir" > /dev/null 2>&1; then
+release_tag=$(yq -r '.tag_name // ""' "$DASHBOARD_UPDATE_DIR/release.json" 2>/dev/null)
+asset_info=$(asset_match="concord-control-dashboard-" \
+	yq -r '.assets[] | select(.name | contains(strenv(asset_match))) | select(.name | contains(".zip")) | [.name, .browser_download_url, .digest] | @tsv' \
+	"$DASHBOARD_UPDATE_DIR/release.json" 2>/dev/null | head -n 1)
+asset_name=$(printf '%s\n' "$asset_info" | cut -f 1)
+asset_url=$(printf '%s\n' "$asset_info" | cut -f 2)
+digest=$(printf '%s\n' "$asset_info" | cut -f 3)
+expected=${digest#sha256:}
+
+if [ -z "$release_tag" ] || [ -z "$asset_name" ] || [ -z "$asset_url" ]; then
+	log "Dashboard" "No Concord dashboard ZIP release asset was found."
+	exit 1
+fi
+case "$expected" in
+	*[!0-9a-f]*)
+		expected=""
+		;;
+esac
+if [ "${#expected}" -ne 64 ]; then
+	log "Dashboard" "The Concord dashboard release did not provide a valid SHA-256 digest."
+	exit 1
+fi
+
+log "Dashboard" "Downloading Concord dashboard $release_tag."
+if ! curl -fsSL --connect-timeout 15 --max-time 120 --retry 3 --retry-delay 2 \
+	-A "nikki-for-concord" -o "$archive" "$asset_url"; then
+	log "Dashboard" "Failed to download Concord dashboard $release_tag."
+	exit 1
+fi
+
+actual=$(sha256sum "$archive" | awk '{print $1}')
+if [ "$actual" != "$expected" ]; then
+	log "Dashboard" "Concord dashboard download checksum mismatch."
+	exit 1
+fi
+
+if ! unzip -q "$archive" -d "$extract_dir" > /dev/null 2>&1; then
 	log "Dashboard" "Failed to extract the Concord dashboard archive."
 	exit 1
 fi
 
 dashboard_root=""
-for directory in "$extract_dir"/*; do
-	if [ -f "$directory/index.html" ] && [ -f "$directory/src/main.js" ]; then
-		dashboard_root="$directory"
-		break
-	fi
-done
+if [ -f "$extract_dir/index.html" ] && [ -f "$extract_dir/src/main.js" ]; then
+	dashboard_root="$extract_dir"
+else
+	for directory in "$extract_dir"/*; do
+		if [ -f "$directory/index.html" ] && [ -f "$directory/src/main.js" ]; then
+			dashboard_root="$directory"
+			break
+		fi
+	done
+fi
 if [ -z "$dashboard_root" ]; then
 	log "Dashboard" "The dashboard archive does not contain index.html and src/main.js."
 	exit 1

@@ -9,7 +9,7 @@
 ## 下载地址
 
 - Concord 核心：[https://github.com/concord-net/concord/releases](https://github.com/concord-net/concord/releases)
-- Dashboard 控制面板：[https://github.com/mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard)
+- Dashboard 控制面板：[https://github.com/mocchen/Concord-control-dashboard/releases](https://github.com/mocchen/Concord-control-dashboard/releases)
 
 ## 核心下载与更新
 
@@ -80,7 +80,7 @@ uci commit nikki-for-concord
 
 Nikki 适配 Concord v0.1.1 的 `external-ui`：把 Dashboard 文件放在 `core_home` 下的 `ui_path`（默认 `core_home/ui`），并在生成的运行配置中设置 `external-ui: ui`，由 Concord 在 `http://<路由器地址>:<API端口>/ui/` 提供。**打开面板** 按钮会使用当前访问地址和配置的 API 端口打开这个 `/ui/` 地址，URL 中不带 `api`、`secret` 或其他查询参数。Dashboard 与 API 同源，会自动识别控制器地址；首次使用或密钥变化时，在面板连接设置中填写并保存密钥即可。
 
-Dashboard 使用 [mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard) 的 `mochen` 分支。默认 `auto_download_dashboard=1`：启动时如果 `core_home/ui/index.html` 不存在，会自动下载该分支的静态文件。也可以在 **App Config** 点击 **Update Dashboard**，或执行 `/etc/init.d/nikki-for-concord update_dashboard` 手动更新；更新后会重启服务以重新加载 `external-ui`。该仓库没有 Release，所以直接从 GitHub 分支归档下载。要关闭自动下载：
+Dashboard 使用 [mocchen/Concord-control-dashboard](https://github.com/mocchen/Concord-control-dashboard) 的最新 Release ZIP。默认 `auto_download_dashboard=1`：启动时如果 `core_home/ui/index.html` 不存在，会自动获取最新稳定 Release、校验 SHA-256 并安装静态文件。也可以在 **App Config** 点击 **Update Dashboard**，或执行 `/etc/init.d/nikki-for-concord update_dashboard` 手动更新；更新后会重启服务以重新加载 `external-ui`。要关闭自动下载：
 
 ```sh
 uci set nikki-for-concord.config.auto_download_dashboard='0'
