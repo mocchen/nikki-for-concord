@@ -70,7 +70,7 @@ uci commit nikki-for-concord
    opkg install /tmp/nikki-for-concord/*.ipk
    ```
 
-   也可以在 LuCI 的 **System -> Software -> Upload Package** 中逐个上传安装。
+   通过 `apk` / `opkg` 安装时，包声明的依赖会从路由器已配置的官方软件源自动安装（需要能访问软件源；可先执行 `apk update` / `opkg update`）。如果通过 LuCI 的 **System -> Software -> Upload Package** 单独上传，请先安装 `nikki-for-concord`，再安装 `luci-app-nikki-for-concord` 和语言包。
 3. 刷新 LuCI，进入 **Services -> Nikki for Concord**。
 4. 在 **Profile** 页面添加或导入配置（也可以添加订阅并点击 **Update**），然后到 **App Config** 选择 Profile、勾选 **Enable** 并保存应用。
 5. 服务启动时默认会自动下载最新的 Concord 核心和 Dashboard。也可以在 **App Config** 分别点击 **Update Core**、**Update Dashboard** 手动更新；`aarch64` / `x86_64` 以外的架构需要自行准备核心。

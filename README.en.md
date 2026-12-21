@@ -70,7 +70,7 @@ uci commit nikki-for-concord
    opkg install /tmp/nikki-for-concord/*.ipk
    ```
 
-   You can also upload and install the packages one by one in LuCI under **System -> Software -> Upload Package**.
+   `apk` / `opkg` installs the dependencies declared by the packages from the router's configured official feeds automatically (feed access is required; run `apk update` / `opkg update` first if needed). If uploading individually in LuCI under **System -> Software -> Upload Package**, install `nikki-for-concord` first, then `luci-app-nikki-for-concord` and the language packages.
 3. Refresh LuCI and open **Services -> Nikki for Concord**.
 4. Add or import a profile on the **Profile** page (or add a subscription and click **Update**), then select the profile in **App Config**, enable **Enable** and save.
 5. By default the latest Concord core and Dashboard are downloaded on startup. You can also use **Update Core** and **Update Dashboard** in **App Config** to update them manually. Architectures other than `aarch64` and `x86_64` require a manually supplied core.
