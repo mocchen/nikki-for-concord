@@ -48,6 +48,33 @@ uci commit nikki-for-concord
 - A downloadable Concord core, or a manually supplied core on other architectures (see the section above)
 - Official Linux musl builds require `libstdcpp6` and `libgcc1` (OpenWrt package names; included in the package dependencies)
 
+## Install the plugin
+
+1. Open [Releases](https://github.com/mocchen/nikki-for-concord/releases) and download the `.tar.gz` matching your router architecture and OpenWrt version:
+   - `aarch64_generic`: common ARM64 devices (such as the u30)
+   - `x86_64`: x86_64 devices
+   - `openwrt-25.12` uses `.apk` packages; `openwrt-24.10` uses `.ipk` packages
+
+   Check your architecture and version with `uname -m` and `cat /etc/openwrt_release`.
+2. Upload the archive to the router and extract it. For a u30 (`aarch64_generic`, OpenWrt 25.12):
+
+   ```sh
+   mkdir -p /tmp/nikki-for-concord
+   tar -xzf nikki-for-concord-aarch64_generic-openwrt-25.12.tar.gz -C /tmp/nikki-for-concord
+   apk add --allow-untrusted /tmp/nikki-for-concord/*.apk
+   ```
+
+   On OpenWrt 24.10, use `opkg`:
+
+   ```sh
+   opkg install /tmp/nikki-for-concord/*.ipk
+   ```
+
+   You can also upload and install the packages one by one in LuCI under **System -> Software -> Upload Package**.
+3. Refresh LuCI and open **Services -> Nikki for Concord**.
+4. Add or import a profile on the **Profile** page (or add a subscription and click **Update**), then select the profile in **App Config**, enable **Enable** and save.
+5. By default the latest Concord core and Dashboard are downloaded on startup. You can also use **Update Core** and **Update Dashboard** in **App Config** to update them manually. Architectures other than `aarch64` and `x86_64` require a manually supplied core.
+
 ## Configure Concord
 
 The core subcommands used by Nikki for Concord are:
