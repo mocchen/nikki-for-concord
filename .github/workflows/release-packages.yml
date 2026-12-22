@@ -72,3 +72,4 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           files: release/nikki-for-concord-*.tar.gz
+          generate_release_notes: true
