@@ -199,7 +199,7 @@ The original YAML `mixin.yaml` (**Mixin File Content**) still works; the script 
 
 ## Subscription updates
 
-After a successful subscription **Update** on the **Profile** page, if that subscription is the currently active Profile and the service is enabled, Nikki reloads the service automatically so the new configuration takes effect. Updating an unused subscription only updates its file and does not restart the current service.
+After a successful subscription **Update** on the **Profile** page, if that subscription is the currently active Profile and the service is enabled, Nikki restarts the service automatically so the new configuration takes effect. Updating an unused subscription only updates its file and does not restart the current service.
 
 ## Differences from upstream Nikki
 

@@ -751,8 +751,8 @@ update_subscription() {
 		active_profile=$(uci -q get nikki-for-concord.config.profile)
 		enabled=$(uci -q get nikki-for-concord.config.enabled)
 		if [ "$active_profile" = "subscription:$section" ] && [ "$enabled" = "1" ]; then
-			log "Profile" "Subscription is active; reloading service."
-			/etc/init.d/nikki-for-concord reload > /dev/null 2>&1
+			log "Profile" "Subscription is active; restarting service."
+			/etc/init.d/nikki-for-concord restart > /dev/null 2>&1
 		fi
 	fi
 }
