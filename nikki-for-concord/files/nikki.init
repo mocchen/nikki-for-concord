@@ -302,7 +302,13 @@ start_service() {
 	# test profile
 	if [ "$test_profile" = 1 ]; then
 		log "Profile" "Testing..."
-		if "$PROG" -t -c "$RUN_PROFILE_PATH" >> "$CORE_LOG_PATH" 2>&1; then
+		local test_output test_status
+		test_output="$TEMP_DIR/core-test.out"
+		"$PROG" -t -c "$RUN_PROFILE_PATH" > "$test_output" 2>&1
+		test_status=$?
+		"$SH_DIR/timestamp.sh" < "$test_output" >> "$CORE_LOG_PATH"
+		rm -f "$test_output"
+		if [ "$test_status" = 0 ]; then
 			log "Profile" "Test passed."
 		else
 			log "Profile" "Test failed."
@@ -316,11 +322,7 @@ start_service() {
 	sync_core_home "$core_home"
 	procd_open_instance nikki-for-concord
 
-	if [ "$core_home" = "$RUN_DIR" ]; then
-		procd_set_param command /bin/sh -c "exec '$PROG' run -d '$core_home' >> '$CORE_LOG_PATH' 2>&1"
-	else
-		procd_set_param command /bin/sh -c "exec '$PROG' run -d '$core_home' -c '$RUN_PROFILE_PATH' >> '$CORE_LOG_PATH' 2>&1"
-	fi
+	procd_set_param command "$SH_DIR/run_core.sh" "$PROG" "$core_home" "$RUN_PROFILE_PATH"
 	procd_set_param file "$RUN_PROFILE_PATH"
 	if [ "$fast_reload" = 1 ]; then
 		procd_set_param reload_signal HUP
@@ -436,7 +438,10 @@ service_started() {
 	if mount | grep -q -w "^cgroup"; then
 		mkdir -p "/sys/fs/cgroup/net_cls/$cgroup_name"
 		echo "$cgroup_id" > "/sys/fs/cgroup/net_cls/$cgroup_name/net_cls.classid"
-		cat "$PID_FILE_PATH" > "/sys/fs/cgroup/net_cls/$cgroup_name/cgroup.procs"
+		local core_pid
+		for core_pid in $(pidof concord); do
+			echo "$core_pid" > "/sys/fs/cgroup/net_cls/$cgroup_name/cgroup.procs"
+		done
 	fi
 	## kmod-br-netfilter
 	### when kmod-br-netfilter is loaded, bridge-nf-call-iptables and bridge-nf-call-ip6tables are set to 1, we need to set them to 0 if tproxy is enabled

@@ -103,7 +103,10 @@ if [ "$actual" != "$expected" ]; then
 	exit 1
 fi
 
-if ! tar -xzf "$archive" -C "$CORE_UPDATE_DIR/extracted" >> "$CORE_LOG_PATH" 2>&1; then
+tar -xzf "$archive" -C "$CORE_UPDATE_DIR/extracted" > "$CORE_UPDATE_DIR/tar.out" 2>&1
+tar_status=$?
+"$SH_DIR/timestamp.sh" < "$CORE_UPDATE_DIR/tar.out" >> "$CORE_LOG_PATH"
+if [ "$tar_status" != 0 ]; then
 	log "Core" "Failed to extract the Concord release archive."
 	exit 1
 fi
@@ -113,7 +116,10 @@ if [ ! -f "$CORE_UPDATE_DIR/extracted/concord" ] || [ ! -f "$CORE_UPDATE_DIR/ext
 fi
 
 if [ -z "$SKIP_PROFILE_TEST" ] && [ -f "$RUN_PROFILE_PATH" ]; then
-	if ! "$CORE_UPDATE_DIR/extracted/concord" -t -c "$RUN_PROFILE_PATH" >> "$CORE_LOG_PATH" 2>&1; then
+	"$CORE_UPDATE_DIR/extracted/concord" -t -c "$RUN_PROFILE_PATH" > "$CORE_UPDATE_DIR/profile-test.out" 2>&1
+	test_status=$?
+	"$SH_DIR/timestamp.sh" < "$CORE_UPDATE_DIR/profile-test.out" >> "$CORE_LOG_PATH"
+	if [ "$test_status" != 0 ]; then
 		log "Core" "The new Concord binary failed profile validation; keeping the current core."
 		exit 1
 	fi
