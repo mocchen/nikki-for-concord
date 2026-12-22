@@ -191,9 +191,15 @@ To use it:
 1. In LuCI, choose **File for Mixin Script** on the **Editor** page, edit and save the script.
 2. Enable it under **Mixin Option -> Mixin Script**, then save and apply (or restart the service).
 
+You can also use a remote script: enter the JavaScript URL in **Remote Mixin Script URL** under **Mixin Option -> Mixin Script** and enable **Mixin Script**. A non-empty remote URL takes precedence over the local `mixin.js` edited in the Editor. The script is downloaded on every start or reload and cached at `/etc/nikki-for-concord/mixin.remote.js`. If the download fails, the cached copy is used; without a cache, startup fails. Save and apply after changing the script URL, or restart the service, to use the new script.
+
 The script runs after the LuCI Mixin Option and `mixin.yaml` merge, and before final validation and core startup. It can modify `proxies`, `proxy-groups`, `rules`, `dns` and other profile settings. `console` is available for debug output; scripts have no file or network access. It runs in Concord's restricted recipe script environment: the entry point is the same as FlClash, but not every FlClash extension API is available. Returning no value keeps the original configuration. Nikki restores its own `external-controller`, `secret` and `external-ui` settings after the script runs.
 
 The original YAML `mixin.yaml` (**Mixin File Content**) still works; the script runs after it, and both can be enabled together. If the script fails, the service does not start and the error is written to the core log.
+
+## Subscription updates
+
+After a successful subscription **Update** on the **Profile** page, if that subscription is the currently active Profile and the service is enabled, Nikki reloads the service automatically so the new configuration takes effect. Updating an unused subscription only updates its file and does not restart the current service.
 
 ## Differences from upstream Nikki
 

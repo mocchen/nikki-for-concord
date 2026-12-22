@@ -206,7 +206,7 @@ start_service() {
 		log "Profile" "Use subscription: $subscription_section."
 		local subscription_file; subscription_file="$SUBSCRIPTIONS_DIR/$subscription_section.yaml"
 		if [ "$subscription_prefer" = "remote" ] || [ ! -f "$subscription_file" ]; then
-			update_subscription "$subscription_section"
+			update_subscription "$subscription_section" "no_reload"
 		fi
 		if [ ! -f "$subscription_file" ]; then
 			log "Profile" "Subscription file not found."
@@ -617,6 +617,7 @@ clear_logs() {
 
 update_subscription() {
 	local section; section="$1"
+	local reload_after; reload_after="$2"
 	if [ -z "$section" ]; then
 		return
 	fi
@@ -745,4 +746,13 @@ update_subscription() {
 		rm -f "$info_request_header_tmpfile" "$request_header_tmpfile" "$info_header_tmpfile" "$header_tmpfile" "$tmpfile"
 	fi
 	uci_commit "nikki-for-concord"
+	if [ "$success" = 1 ] && [ "$reload_after" != "no_reload" ]; then
+		local active_profile enabled
+		active_profile=$(uci -q get nikki-for-concord.config.profile)
+		enabled=$(uci -q get nikki-for-concord.config.enabled)
+		if [ "$active_profile" = "subscription:$section" ] && [ "$enabled" = "1" ]; then
+			log "Profile" "Subscription is active; reloading service."
+			/etc/init.d/nikki-for-concord reload > /dev/null 2>&1
+		fi
+	fi
 }

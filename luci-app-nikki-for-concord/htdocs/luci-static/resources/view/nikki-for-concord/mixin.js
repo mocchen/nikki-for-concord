@@ -560,6 +560,10 @@ return view.extend({
         o = s.taboption('mixin_script', form.Flag, 'mixin_script', _('Enable'), _('Please go to the editor tab to edit the file for mixin script'));
         o.rmempty = false;
 
+        o = s.taboption('mixin_script', form.Value, 'mixin_script_url', _('Remote Mixin Script URL'));
+        o.placeholder = 'https://example.com/mixin.js';
+        o.rmempty = true;
+
         return m.render();
     }
 });

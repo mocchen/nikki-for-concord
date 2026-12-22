@@ -191,9 +191,15 @@ function main(config) {
 1. 在 LuCI 的 **Editor** 页面选择 **File for Mixin Script**，编辑并保存脚本。
 2. 在 **Mixin Option -> Mixin Script** 中勾选 **Enable**，保存并应用（或重启服务）。
 
+也可以使用远程脚本：在 **Mixin Option -> Mixin Script** 的 **Remote Mixin Script URL** 中填入 JavaScript 的 URL，并启用 **Mixin Script**。远程地址非空时优先于 Editor 中编辑的本地 `mixin.js`；每次启动或重载都会重新下载，并缓存到 `/etc/nikki-for-concord/mixin.remote.js`。下载失败时会使用缓存，没有缓存则启动失败。修改脚本 URL 后保存并应用，或重启服务，即可使用新脚本。
+
 脚本在 LuCI Mixin Option 和 `mixin.yaml` 合并之后、最终校验和启动核心之前执行，可以修改 `proxies`、`proxy-groups`、`rules`、`dns` 等配置。`console` 可用于输出调试信息；脚本没有文件和网络访问能力。它运行在 Concord 的受限 recipe 脚本环境中，入口语法与 FlClash 相同，但并非所有 FlClash 扩展 API 都能使用。脚本返回空值时会保留原配置。`external-controller`、`secret` 和 `external-ui` 由 Nikki 管理，脚本执行后会保留 Nikki 设置的值。
 
 原来的 YAML `mixin.yaml`（**Mixin File Content**）仍可继续使用；脚本在它之后执行，两者可以同时启用。如果脚本执行失败，服务不会启动，错误会写入核心日志。
+
+## 订阅更新
+
+在 **Profile** 页面点击订阅的 **Update** 并更新成功后，如果该订阅是当前使用的 Profile 且服务已经启用，Nikki 会自动重载服务，让新配置立即生效。更新其他未使用的订阅只会更新文件，不会重启当前服务。
 
 ## 与上游 Nikki 的差异
 

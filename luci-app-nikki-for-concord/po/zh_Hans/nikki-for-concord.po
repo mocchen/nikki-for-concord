@@ -1184,5 +1184,8 @@ msgstr "混入脚本文件"
 msgid "Mixin Script"
 msgstr "混入脚本"
 
+msgid "Remote Mixin Script URL"
+msgstr "远程混入脚本地址"
+
 msgid "Please go to the editor tab to edit the file for mixin script"
 msgstr "请到编辑器页面编辑混入脚本文件"

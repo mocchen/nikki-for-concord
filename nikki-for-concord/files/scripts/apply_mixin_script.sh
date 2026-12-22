@@ -1,19 +1,19 @@
 #!/bin/sh
 
 . "/etc/nikki-for-concord/scripts/include.sh"
+. "/lib/functions.sh"
 
 umask 077
 
 PROG="$1"
 PROFILE="$2"
 WORK_DIR="$TEMP_DIR/mixin-script"
+prepare_files
+config_load nikki-for-concord
+config_get mixin_script_url "mixin" "mixin_script_url" ""
 
 if [ ! -x "$PROG" ]; then
 	log "Mixin" "The core is not executable."
-	exit 1
-fi
-if [ ! -f "$MIXIN_SCRIPT_PATH" ]; then
-	log "Mixin" "Mixin script file not found."
 	exit 1
 fi
 
@@ -22,7 +22,30 @@ if ! mkdir -p "$WORK_DIR"; then
 	log "Mixin" "Failed to create the mixin script work directory."
 	exit 1
 fi
-if ! cp -f "$PROFILE" "$WORK_DIR/config.yaml" || ! cp -f "$MIXIN_SCRIPT_PATH" "$WORK_DIR/mixin.js"; then
+if [ -n "$mixin_script_url" ]; then
+	if curl -fsSL --connect-timeout 15 --max-time 60 --retry 2 --retry-delay 2 \
+		-A "nikki-for-concord" -o "$WORK_DIR/mixin.js" "$mixin_script_url"; then
+		cp -f "$WORK_DIR/mixin.js" "$MIXIN_SCRIPT_CACHE_PATH" 2>/dev/null
+		chmod 600 "$MIXIN_SCRIPT_CACHE_PATH" 2>/dev/null
+	else
+		log "Mixin" "Failed to download the remote mixin script."
+		if [ -f "$MIXIN_SCRIPT_CACHE_PATH" ]; then
+			cp -f "$MIXIN_SCRIPT_CACHE_PATH" "$WORK_DIR/mixin.js"
+			log "Mixin" "Using the cached remote mixin script."
+		else
+			rm -rf "$WORK_DIR"
+			exit 1
+		fi
+	fi
+else
+	if [ ! -f "$MIXIN_SCRIPT_PATH" ]; then
+		log "Mixin" "Mixin script file not found."
+		rm -rf "$WORK_DIR"
+		exit 1
+	fi
+	cp -f "$MIXIN_SCRIPT_PATH" "$WORK_DIR/mixin.js"
+fi
+if ! cp -f "$PROFILE" "$WORK_DIR/config.yaml"; then
 	log "Mixin" "Failed to prepare the mixin script inputs."
 	rm -rf "$WORK_DIR"
 	exit 1
