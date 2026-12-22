@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=nikki-for-concord
 PKG_VERSION:=2026.12.12
-PKG_RELEASE:=8
+PKG_RELEASE:=9
 
 PKG_LICENSE:=GPL3.0+
 PKG_MAINTAINER:=Joseph Mory <morytyann@gmail.com>
@@ -20,6 +20,7 @@ endef
 define Package/nikki-for-concord/conffiles
 /etc/config/nikki-for-concord
 /etc/nikki-for-concord/mixin.yaml
+/etc/nikki-for-concord/mixin.js
 endef
 
 define Package/nikki-for-concord/install
@@ -35,6 +36,7 @@ define Package/nikki-for-concord/install
 	$(INSTALL_DIR) $(1)/etc/nikki-for-concord/run/providers/proxy
 
 	$(INSTALL_DATA) $(CURDIR)/files/mixin.yaml $(1)/etc/nikki-for-concord/mixin.yaml
+	$(INSTALL_DATA) $(CURDIR)/files/mixin.js $(1)/etc/nikki-for-concord/mixin.js
 
 	$(INSTALL_BIN) $(CURDIR)/files/ucode/include.uc $(1)/etc/nikki-for-concord/ucode/include.uc
 	$(INSTALL_BIN) $(CURDIR)/files/ucode/mixin.uc $(1)/etc/nikki-for-concord/ucode/mixin.uc
@@ -47,6 +49,7 @@ define Package/nikki-for-concord/install
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/update_dashboard.sh $(1)/etc/nikki-for-concord/scripts/update_dashboard.sh
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/timestamp.sh $(1)/etc/nikki-for-concord/scripts/timestamp.sh
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/run_core.sh $(1)/etc/nikki-for-concord/scripts/run_core.sh
+	$(INSTALL_BIN) $(CURDIR)/files/scripts/apply_mixin_script.sh $(1)/etc/nikki-for-concord/scripts/apply_mixin_script.sh
 
 	$(INSTALL_BIN) $(CURDIR)/files/nftables/geoip_cn.nft $(1)/etc/nikki-for-concord/nftables/geoip_cn.nft
 	$(INSTALL_BIN) $(CURDIR)/files/nftables/geoip6_cn.nft $(1)/etc/nikki-for-concord/nftables/geoip6_cn.nft

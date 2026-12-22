@@ -46,6 +46,7 @@ return view.extend({
         };
 
         o.value(nikki.mixinFilePath, _('File for Mixin'));
+        o.value(nikki.mixinScriptPath, _('File for Mixin Script'));
         o.value(nikki.runProfilePath, _('Profile for Startup'));
 
         o.write = function (section_id, formvalue) {

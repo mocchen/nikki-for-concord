@@ -166,6 +166,35 @@ uci commit nikki-for-concord
 
 `external-ui-url` 不生效，面板由 Nikki 自己下载。`/ui/` 下的文件不需要密钥即可访问，请勿把密钥或其他私有文件放进该目录。
 
+## Mixin 脚本
+
+Nikki 还支持类似 FlClash 的 JavaScript 混入脚本，使用 Concord v0.1.1 的 recipe 脚本能力。脚本文件为：
+
+```text
+/etc/nikki-for-concord/mixin.js
+```
+
+脚本入口与 FlClash 相同：接收完整配置对象 `config`，修改后返回它。例如：
+
+```js
+function main(config) {
+    config.rules = [
+        "DOMAIN-SUFFIX,example.com,DIRECT",
+        ...(config.rules || []),
+    ];
+    return config;
+}
+```
+
+使用方法：
+
+1. 在 LuCI 的 **Editor** 页面选择 **File for Mixin Script**，编辑并保存脚本。
+2. 在 **Mixin Option -> Mixin Script** 中勾选 **Enable**，保存并应用（或重启服务）。
+
+脚本在 LuCI Mixin Option 和 `mixin.yaml` 合并之后、最终校验和启动核心之前执行，可以修改 `proxies`、`proxy-groups`、`rules`、`dns` 等配置。`console` 可用于输出调试信息；脚本没有文件和网络访问能力。它运行在 Concord 的受限 recipe 脚本环境中，入口语法与 FlClash 相同，但并非所有 FlClash 扩展 API 都能使用。脚本返回空值时会保留原配置。`external-controller`、`secret` 和 `external-ui` 由 Nikki 管理，脚本执行后会保留 Nikki 设置的值。
+
+原来的 YAML `mixin.yaml`（**Mixin File Content**）仍可继续使用；脚本在它之后执行，两者可以同时启用。如果脚本执行失败，服务不会启动，错误会写入核心日志。
+
 ## 与上游 Nikki 的差异
 
 - 移除 `mihomo-meta` 和 `mihomo-alpha` 包；Nikki 不包含 Concord 核心，但在 `aarch64` / `x86_64` 上会在核心缺失时自动下载官方 musl 版本，也可手动更新。

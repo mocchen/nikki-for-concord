@@ -167,8 +167,9 @@ start_service() {
 	config_get_bool overwrite_sniffer_ignore_domain_name "mixin" "sniffer_ignore_domain_name" 0
 	config_get_bool overwrite_sniffer_sniff "mixin" "sniffer_sniff" 0
 	### mixin file content
-	local mixin_file_content
+	local mixin_file_content mixin_script
 	config_get_bool mixin_file_content "mixin" "mixin_file_content" 0
+	config_get_bool mixin_script "mixin" "mixin_script" 0
 	## core config
 	local redirect_listener_name tproxy_listener_name tun_listener_name
 	config_get redirect_listener_name "core" "redirect_listener_name"
@@ -259,6 +260,14 @@ start_service() {
 			fi
 			if yq -M -e 'has("listeners")' "$RUN_PROFILE_PATH" > /dev/null 2>&1; then
 				yq -M -i '(.listeners[] | select(.type == "tun")) |= (.auto-route = false | .auto-redirect = false | .auto-detect-interface = false | .disable-icmp-forwarding = true)' "$RUN_PROFILE_PATH"
+			fi
+		fi
+		if [ "$mixin_script" = 1 ]; then
+			log "Mixin" "Mixin script."
+			if ! "$SH_DIR/apply_mixin_script.sh" "$PROG" "$RUN_PROFILE_PATH"; then
+				log "Mixin" "Mixin script failed."
+				log "App" "Exit."
+				return
 			fi
 		fi
 	fi

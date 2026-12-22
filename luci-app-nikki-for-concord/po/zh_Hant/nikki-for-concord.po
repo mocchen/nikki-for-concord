@@ -1165,3 +1165,12 @@ msgstr "面板更新失敗，請查看應用日誌。"
 
 msgid "GitHub Download Accelerator"
 msgstr "GitHub 下載加速位址"
+
+msgid "File for Mixin Script"
+msgstr "混入腳本檔案"
+
+msgid "Mixin Script"
+msgstr "混入腳本"
+
+msgid "Please go to the editor tab to edit the file for mixin script"
+msgstr "請到編輯器頁面編輯混入腳本檔案"

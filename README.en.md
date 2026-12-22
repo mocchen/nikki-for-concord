@@ -166,6 +166,35 @@ uci commit nikki-for-concord
 
 `external-ui-url` has no effect; Nikki downloads the dashboard itself. Files under `/ui/` are served without the controller secret, so do not put secrets or other private files in that directory.
 
+## Mixin script
+
+Nikki also supports a FlClash-style JavaScript mixin script, using Concord v0.1.1's recipe scripting. The script file is:
+
+```text
+/etc/nikki-for-concord/mixin.js
+```
+
+The entry point is the same as FlClash: it receives the complete `config` object, modifies it and returns it, for example:
+
+```js
+function main(config) {
+    config.rules = [
+        "DOMAIN-SUFFIX,example.com,DIRECT",
+        ...(config.rules || []),
+    ];
+    return config;
+}
+```
+
+To use it:
+
+1. In LuCI, choose **File for Mixin Script** on the **Editor** page, edit and save the script.
+2. Enable it under **Mixin Option -> Mixin Script**, then save and apply (or restart the service).
+
+The script runs after the LuCI Mixin Option and `mixin.yaml` merge, and before final validation and core startup. It can modify `proxies`, `proxy-groups`, `rules`, `dns` and other profile settings. `console` is available for debug output; scripts have no file or network access. It runs in Concord's restricted recipe script environment: the entry point is the same as FlClash, but not every FlClash extension API is available. Returning no value keeps the original configuration. Nikki restores its own `external-controller`, `secret` and `external-ui` settings after the script runs.
+
+The original YAML `mixin.yaml` (**Mixin File Content**) still works; the script runs after it, and both can be enabled together. If the script fails, the service does not start and the error is written to the core log.
+
 ## Differences from upstream Nikki
 
 - The `mihomo-meta` and `mihomo-alpha` packages were removed; Nikki does not bundle a Concord core, but on `aarch64` / `x86_64` it downloads the official musl build when the core is missing and can update it manually.

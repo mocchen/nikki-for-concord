@@ -74,6 +74,7 @@ const dashboardPath = '/ui/';
 const profilesDir = `${homeDir}/profiles`;
 const subscriptionsDir = `${homeDir}/subscriptions`;
 const mixinFilePath = `${homeDir}/mixin.yaml`;
+const mixinScriptPath = `${homeDir}/mixin.js`;
 const runDir = `${homeDir}/run`;
 const runProfilePath = `${runDir}/config.yaml`;
 const providersDir = `${runDir}/providers`;
@@ -90,6 +91,7 @@ return baseclass.extend({
     profilesDir: profilesDir,
     subscriptionsDir: subscriptionsDir,
     mixinFilePath: mixinFilePath,
+    mixinScriptPath: mixinScriptPath,
     runDir: runDir,
     runProfilePath: runProfilePath,
     ruleProvidersDir: ruleProvidersDir,

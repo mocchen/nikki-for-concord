@@ -555,6 +555,11 @@ return view.extend({
         o = s.taboption('mixin_file_content', form.Flag, 'mixin_file_content', _('Enable'), _('Please go to the editor tab to edit the file for mixin'));
         o.rmempty = false;
 
+        s.tab('mixin_script', _('Mixin Script'));
+
+        o = s.taboption('mixin_script', form.Flag, 'mixin_script', _('Enable'), _('Please go to the editor tab to edit the file for mixin script'));
+        o.rmempty = false;
+
         return m.render();
     }
 });
