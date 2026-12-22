@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=nikki-for-concord
 PKG_VERSION:=2026.12.12
-PKG_RELEASE:=12
+PKG_RELEASE:=13
 
 PKG_LICENSE:=GPL3.0+
 PKG_MAINTAINER:=Joseph Mory <morytyann@gmail.com>
@@ -40,6 +40,7 @@ define Package/nikki-for-concord/install
 
 	$(INSTALL_BIN) $(CURDIR)/files/ucode/include.uc $(1)/etc/nikki-for-concord/ucode/include.uc
 	$(INSTALL_BIN) $(CURDIR)/files/ucode/mixin.uc $(1)/etc/nikki-for-concord/ucode/mixin.uc
+	$(INSTALL_BIN) $(CURDIR)/files/ucode/mixin_clean.uc $(1)/etc/nikki-for-concord/ucode/mixin_clean.uc
 	$(INSTALL_BIN) $(CURDIR)/files/ucode/hijack.ut $(1)/etc/nikki-for-concord/ucode/hijack.ut
 
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/include.sh $(1)/etc/nikki-for-concord/scripts/include.sh

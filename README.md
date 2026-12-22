@@ -195,6 +195,8 @@ function main(config) {
 
 脚本在 LuCI Mixin Option 和 `mixin.yaml` 合并之后、最终校验和启动核心之前执行，可以修改 `proxies`、`proxy-groups`、`rules`、`dns` 等配置。`console` 可用于输出调试信息；脚本没有文件和网络访问能力。它运行在 Concord 的受限 recipe 脚本环境中，入口语法与 FlClash 相同，但并非所有 FlClash 扩展 API 都能使用。脚本返回空值时会保留原配置。`external-controller`、`secret` 和 `external-ui` 由 Nikki 管理，脚本执行后会保留 Nikki 设置的值。
 
+保存脚本结果时只应用脚本产生的实际改动，不会把 Concord 自动补全的默认配置写回 `run/config.yaml`。
+
 原来的 YAML `mixin.yaml`（**Mixin File Content**）仍可继续使用；脚本在它之后执行，两者可以同时启用。如果脚本执行失败，服务不会启动，错误会写入核心日志。
 
 ## 订阅更新

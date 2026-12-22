@@ -195,6 +195,8 @@ You can also use a remote script: enter the JavaScript URL in **Remote Mixin Scr
 
 The script runs after the LuCI Mixin Option and `mixin.yaml` merge, and before final validation and core startup. It can modify `proxies`, `proxy-groups`, `rules`, `dns` and other profile settings. `console` is available for debug output; scripts have no file or network access. It runs in Concord's restricted recipe script environment: the entry point is the same as FlClash, but not every FlClash extension API is available. Returning no value keeps the original configuration. Nikki restores its own `external-controller`, `secret` and `external-ui` settings after the script runs.
 
+Only the actual changes made by the script are applied; the default settings that Concord fills in are not written back to `run/config.yaml`.
+
 The original YAML `mixin.yaml` (**Mixin File Content**) still works; the script runs after it, and both can be enabled together. If the script fails, the service does not start and the error is written to the core log.
 
 ## Subscription updates
