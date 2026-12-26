@@ -2,19 +2,22 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=nikki-for-concord
 PKG_VERSION:=2026.12.12
-PKG_RELEASE:=13
+PKG_RELEASE:=14
 
 PKG_LICENSE:=GPL3.0+
 PKG_MAINTAINER:=Joseph Mory <morytyann@gmail.com>
 
 include $(INCLUDE_DIR)/package.mk
 
+# QuickJS is in the OpenWrt 25.12 package feed. 24.10 has no JS mixin runner.
+PKG_QUICKJS_DEPENDS:=$(if $(findstring 25.12,$(CONFIG_VERSION_REPO) $(CONFIG_VERSION_NUMBER) $(VERSION_NUMBER)),+quickjs)
+
 define Package/nikki-for-concord
   SECTION:=net
   CATEGORY:=Network
   TITLE:=Transparent Proxy with Concord on OpenWrt.
   URL:=https://github.com/mocchen/nikki-for-concord
-  DEPENDS:=+ca-bundle +curl +yq firewall4 +ip-full +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy +libgcc1 +libstdcpp6
+  DEPENDS:=+ca-bundle +curl +yq firewall4 +ip-full +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy +libgcc1 +libstdcpp6 $(PKG_QUICKJS_DEPENDS)
 endef
 
 define Package/nikki-for-concord/conffiles
@@ -40,7 +43,6 @@ define Package/nikki-for-concord/install
 
 	$(INSTALL_BIN) $(CURDIR)/files/ucode/include.uc $(1)/etc/nikki-for-concord/ucode/include.uc
 	$(INSTALL_BIN) $(CURDIR)/files/ucode/mixin.uc $(1)/etc/nikki-for-concord/ucode/mixin.uc
-	$(INSTALL_BIN) $(CURDIR)/files/ucode/mixin_clean.uc $(1)/etc/nikki-for-concord/ucode/mixin_clean.uc
 	$(INSTALL_BIN) $(CURDIR)/files/ucode/hijack.ut $(1)/etc/nikki-for-concord/ucode/hijack.ut
 
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/include.sh $(1)/etc/nikki-for-concord/scripts/include.sh
@@ -51,6 +53,7 @@ define Package/nikki-for-concord/install
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/timestamp.sh $(1)/etc/nikki-for-concord/scripts/timestamp.sh
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/run_core.sh $(1)/etc/nikki-for-concord/scripts/run_core.sh
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/apply_mixin_script.sh $(1)/etc/nikki-for-concord/scripts/apply_mixin_script.sh
+	$(INSTALL_DATA) $(CURDIR)/files/scripts/mixin_runner.js $(1)/etc/nikki-for-concord/scripts/mixin_runner.js
 
 	$(INSTALL_BIN) $(CURDIR)/files/nftables/geoip_cn.nft $(1)/etc/nikki-for-concord/nftables/geoip_cn.nft
 	$(INSTALL_BIN) $(CURDIR)/files/nftables/geoip6_cn.nft $(1)/etc/nikki-for-concord/nftables/geoip6_cn.nft

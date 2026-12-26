@@ -1189,3 +1189,6 @@ msgstr "远程混入脚本地址"
 
 msgid "Please go to the editor tab to edit the file for mixin script"
 msgstr "请到编辑器页面编辑混入脚本文件"
+
+msgid "Requires OpenWrt 25.12 or newer and the quickjs package."
+msgstr "需要 OpenWrt 25.12 或更新版本以及 quickjs 软件包。"

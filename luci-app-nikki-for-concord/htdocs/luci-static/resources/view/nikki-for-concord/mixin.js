@@ -557,7 +557,7 @@ return view.extend({
 
         s.tab('mixin_script', _('Mixin Script'));
 
-        o = s.taboption('mixin_script', form.Flag, 'mixin_script', _('Enable'), _('Please go to the editor tab to edit the file for mixin script'));
+        o = s.taboption('mixin_script', form.Flag, 'mixin_script', _('Enable'), _('Please go to the editor tab to edit the file for mixin script') + ' ' + _('Requires OpenWrt 25.12 or newer and the quickjs package.'));
         o.rmempty = false;
 
         o = s.taboption('mixin_script', form.Value, 'mixin_script_url', _('Remote Mixin Script URL'));

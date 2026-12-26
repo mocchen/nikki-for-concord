@@ -168,7 +168,7 @@ uci commit nikki-for-concord
 
 ## Mixin 脚本
 
-Nikki 还支持类似 FlClash 的 JavaScript 混入脚本，使用 Concord v0.1.1 的 recipe 脚本能力。脚本文件为：
+Nikki 还支持类似 FlClash 的 JavaScript 混入脚本，由插件用 QuickJS（`qjs`）自己执行，不再依赖 Concord 的 recipe。脚本文件为：
 
 ```text
 /etc/nikki-for-concord/mixin.js
@@ -186,6 +186,8 @@ function main(config) {
 }
 ```
 
+JS 混入脚本需要 OpenWrt 25.12 或更新版本和 `quickjs` 包（25.12 包的依赖会自动选择它；如果未安装，请执行 `apk add quickjs`）；OpenWrt 24.10 暂时不支持。
+
 使用方法：
 
 1. 在 LuCI 的 **Editor** 页面选择 **File for Mixin Script**，编辑并保存脚本。
@@ -193,9 +195,9 @@ function main(config) {
 
 也可以使用远程脚本：在 **Mixin Option -> Mixin Script** 的 **Remote Mixin Script URL** 中填入 JavaScript 的 URL，并启用 **Mixin Script**。远程地址非空时优先于 Editor 中编辑的本地 `mixin.js`；每次启动或重载都会重新下载，并缓存到 `/etc/nikki-for-concord/mixin.remote.js`。下载失败时会使用缓存，没有缓存则启动失败。修改脚本 URL 后保存并应用，或重启服务，即可使用新脚本。
 
-脚本在 LuCI Mixin Option 和 `mixin.yaml` 合并之后、最终校验和启动核心之前执行，可以修改 `proxies`、`proxy-groups`、`rules`、`dns` 等配置。`console` 可用于输出调试信息；脚本没有文件和网络访问能力。它运行在 Concord 的受限 recipe 脚本环境中，入口语法与 FlClash 相同，但并非所有 FlClash 扩展 API 都能使用。脚本返回空值时会保留原配置。`external-controller`、`secret` 和 `external-ui` 由 Nikki 管理，脚本执行后会保留 Nikki 设置的值。
+脚本在 LuCI Mixin Option 和 `mixin.yaml` 合并之后、最终校验和启动核心之前由 `qjs` 执行，可以修改 `proxies`、`proxy-groups`、`rules`、`dns` 等配置。`console` 的输出会写入核心日志；脚本只能使用标准 JavaScript 和 `console`，没有文件和网络访问能力。入口语法与 FlClash 相同，但不支持 ES Module 的 `import`/`export`，也不是所有 FlClash 扩展 API 都能使用。脚本返回 `null` 或 `undefined` 时会保留原配置。`external-controller`、`secret`、`external-controller-cors`、`external-ui` 和 `external-ui-name` 由 Nikki 管理，脚本执行后会被还原。
 
-保存脚本结果时只应用脚本产生的实际改动，不会把 Concord 自动补全的默认配置写回 `run/config.yaml`。
+脚本返回的配置会直接写回，不再经过 Concord 的序列化，也不会带入 Concord 自动补全的默认配置。脚本执行超时（20 秒）、内存超出限制（128 MiB）或得到的配置无效时，服务不会启动，错误会写入核心日志。
 
 原来的 YAML `mixin.yaml`（**Mixin File Content**）仍可继续使用；脚本在它之后执行，两者可以同时启用。如果脚本执行失败，服务不会启动，错误会写入核心日志。
 
@@ -244,6 +246,7 @@ make package/luci-app-nikki-for-concord/compile V=s
 - kmod-dummy
 - libgcc1
 - libstdcpp6
+- quickjs（仅 OpenWrt 25.12 的 JS 混入脚本）
 
 ## 许可证和致谢
 

@@ -168,7 +168,7 @@ uci commit nikki-for-concord
 
 ## Mixin script
 
-Nikki also supports a FlClash-style JavaScript mixin script, using Concord v0.1.1's recipe scripting. The script file is:
+Nikki also supports a FlClash-style JavaScript mixin script, run by the plugin with QuickJS (`qjs`) and no longer through Concord's recipe support. The script file is:
 
 ```text
 /etc/nikki-for-concord/mixin.js
@@ -186,6 +186,8 @@ function main(config) {
 }
 ```
 
+JS mixin scripts require OpenWrt 25.12 or newer and the `quickjs` package (the 25.12 package selects it as a dependency; if it is missing, run `apk add quickjs`). OpenWrt 24.10 is not supported for now.
+
 To use it:
 
 1. In LuCI, choose **File for Mixin Script** on the **Editor** page, edit and save the script.
@@ -193,9 +195,9 @@ To use it:
 
 You can also use a remote script: enter the JavaScript URL in **Remote Mixin Script URL** under **Mixin Option -> Mixin Script** and enable **Mixin Script**. A non-empty remote URL takes precedence over the local `mixin.js` edited in the Editor. The script is downloaded on every start or reload and cached at `/etc/nikki-for-concord/mixin.remote.js`. If the download fails, the cached copy is used; without a cache, startup fails. Save and apply after changing the script URL, or restart the service, to use the new script.
 
-The script runs after the LuCI Mixin Option and `mixin.yaml` merge, and before final validation and core startup. It can modify `proxies`, `proxy-groups`, `rules`, `dns` and other profile settings. `console` is available for debug output; scripts have no file or network access. It runs in Concord's restricted recipe script environment: the entry point is the same as FlClash, but not every FlClash extension API is available. Returning no value keeps the original configuration. Nikki restores its own `external-controller`, `secret` and `external-ui` settings after the script runs.
+The script is run by `qjs` after the LuCI Mixin Option and `mixin.yaml` merge, and before final validation and core startup. It can modify `proxies`, `proxy-groups`, `rules`, `dns` and other profile settings. `console` output goes to the core log; scripts only have standard JavaScript and `console`, with no file or network access. The entry point is the same as FlClash, but ES Module `import`/`export` is not supported, and not every FlClash extension API is available. Returning `null` or `undefined` keeps the original configuration. Nikki restores its own `external-controller`, `secret`, `external-controller-cors`, `external-ui` and `external-ui-name` settings after the script runs.
 
-Only the actual changes made by the script are applied; the default settings that Concord fills in are not written back to `run/config.yaml`.
+The returned configuration is written as given: it does not pass through Concord's serialization, so the default settings that Concord would fill in are not added. If the script times out (20 seconds), exceeds the memory limit (128 MiB), or produces an invalid profile, the service does not start and the error is written to the core log.
 
 The original YAML `mixin.yaml` (**Mixin File Content**) still works; the script runs after it, and both can be enabled together. If the script fails, the service does not start and the error is written to the core log.
 
@@ -244,6 +246,7 @@ It can be installed alongside upstream Nikki, but **do not enable both services 
 - kmod-dummy
 - libgcc1
 - libstdcpp6
+- quickjs (JS mixin scripts on OpenWrt 25.12 only)
 
 ## License and credits
 
