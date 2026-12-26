@@ -5,6 +5,7 @@ delete globalThis.std;
 delete globalThis.os;
 delete globalThis.bjson;
 delete globalThis.scriptArgs;
+delete globalThis.__loadScript;
 if (args.length < 4) {
     __std.err.puts("usage: qjs -m mixin_runner.js <profile.json> <mixin.js> <result.json>\n");
     __std.exit(2);

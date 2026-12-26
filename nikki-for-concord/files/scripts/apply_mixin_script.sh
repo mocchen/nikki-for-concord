@@ -63,11 +63,11 @@ if ! cp -f "$PROFILE" "$WORK_DIR/config.yaml" \
 fi
 
 if command -v timeout > /dev/null 2>&1; then
-	timeout 20 qjs --std --memory-limit 131072 -m "$RUNNER" \
+	timeout 20 qjs --std --memory-limit 134217728 -m "$RUNNER" \
 		"$WORK_DIR/input.json" "$WORK_DIR/mixin.js" "$WORK_DIR/result.json" \
 		> "$WORK_DIR/qjs.out" 2> "$WORK_DIR/qjs.err"
 else
-	qjs --std --memory-limit 131072 -m "$RUNNER" \
+	qjs --std --memory-limit 134217728 -m "$RUNNER" \
 		"$WORK_DIR/input.json" "$WORK_DIR/mixin.js" "$WORK_DIR/result.json" \
 		> "$WORK_DIR/qjs.out" 2> "$WORK_DIR/qjs.err"
 fi
