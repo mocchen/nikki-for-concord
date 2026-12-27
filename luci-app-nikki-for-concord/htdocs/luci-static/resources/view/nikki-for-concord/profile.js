@@ -2,6 +2,7 @@
 'require form';
 'require view';
 'require uci';
+'require ui';
 'require tools.nikki-for-concord as nikki';
 
 return view.extend({
@@ -30,6 +31,27 @@ return view.extend({
         s.anonymous = false;
         s.sortable = true;
         s.modaltitle = _('Edit Subscription');
+        // Section ids stay UCI-safe identifiers; the name option holds the
+        // user-facing name and may contain any text, including Chinese.
+        s.sectiontitle = function (section_id) {
+            return uci.get('nikki-for-concord', section_id, 'name') || section_id;
+        };
+        s.renderSectionAdd = function () {
+            const section = this;
+            const button = E('button', {
+                'class': 'cbi-button cbi-button-add',
+                'title': _('Add'),
+                'click': ui.createHandlerFn(this, function (ev) {
+                    let name;
+                    do {
+                        name = 'sub_' + Math.random().toString(36).slice(2, 10);
+                    } while (uci.get('nikki-for-concord', name) != null);
+                    return section.handleAdd(ev, name);
+                })
+            }, [_('Add')]);
+
+            return E('div', { 'class': 'cbi-section-create' }, [button]);
+        };
         s.handleRemove = function (section_id, ev) {
             for (const header of uci.sections('nikki-for-concord', 'subscription_header')) {
                 if (header.subscription === section_id) {
@@ -37,6 +59,12 @@ return view.extend({
                 }
             }
             return this.super('handleRemove', [section_id, ev]);
+        };
+
+        o = s.option(form.Value, 'name', _('Name'));
+        o.modalonly = true;
+        o.cfgvalue = function (section_id) {
+            return uci.get('nikki-for-concord', section_id, 'name') || section_id;
         };
 
         o = s.option(form.Value, 'used', _('Used'));
