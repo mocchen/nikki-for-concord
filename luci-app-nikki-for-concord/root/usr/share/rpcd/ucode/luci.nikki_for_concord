@@ -169,6 +169,19 @@ const methods = {
 			return mitm_ca_info();
 		}
 	},
+	mitm_modules: {
+		call: function() {
+			const profile = load_profile();
+			const modules = profile?.mitm?.modules ?? [];
+			return {
+				modules: map(modules, (module) => ({
+					name: module.name ?? '',
+					path: module.path ?? '',
+					enabled: module.enabled != false
+				}))
+			};
+		}
+	},
 	mitm_generate_ca: {
 		args: { force: false },
 		call: function(req) {

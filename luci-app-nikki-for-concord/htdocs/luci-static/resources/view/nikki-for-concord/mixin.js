@@ -14,11 +14,13 @@ return view.extend({
             uci.load('nikki-for-concord'),
             network.getNetworks(),
             L.resolveDefault(nikki.mitmCa(), {}),
+            L.resolveDefault(nikki.mitmModules(), { modules: [] }),
         ]);
     },
     render: function (data) {
         const networks = data[1];
         const mitmCa = data[2] || {};
+        const mitmModules = (data[3] && data[3].modules) || [];
 
         let m, s, o, so;
 
@@ -570,6 +572,16 @@ return view.extend({
 
         o = s.taboption('mitm', form.Flag, 'mitm_enable', _('Enable'));
         o.rmempty = false;
+
+        o = s.taboption('mitm', form.DummyValue, '_mitm_modules', _('Loaded Loon Modules'));
+        o.cfgvalue = function () {
+            if (mitmModules.length === 0) {
+                return '—';
+            }
+            return mitmModules.map(function (module) {
+                return module.name + (module.path ? ` (${module.path})` : '');
+            }).join('; ');
+        };
 
         o = s.taboption('mitm', form.DynamicList, 'mitm_hostnames', _('MITM Hostnames'));
         o.placeholder = 'example.com';

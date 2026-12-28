@@ -82,6 +82,12 @@ const callNikkiGenerateMitmCa = rpc.declare({
     expect: { '': {} }
 });
 
+const callNikkiMitmModules = rpc.declare({
+    object: 'luci.nikki_for_concord',
+    method: 'mitm_modules',
+    expect: { '': {} }
+});
+
 const homeDir = '/etc/nikki-for-concord';
 const dashboardPath = '/ui/';
 const profilesDir = `${homeDir}/profiles`;
@@ -231,5 +237,9 @@ return baseclass.extend({
 
     generateMitmCa: function (force) {
         return callNikkiGenerateMitmCa(force);
+    },
+
+    mitmModules: function () {
+        return callNikkiMitmModules();
     },
 })

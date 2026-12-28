@@ -1246,3 +1246,6 @@ msgstr "重新生成 CA 证书会使所有信任当前证书的客户端失效�
 
 msgid "Failed to generate the CA certificate."
 msgstr "生成 CA 证书失败。"
+
+msgid "Loaded Loon Modules"
+msgstr "已加载 Loon 模块"

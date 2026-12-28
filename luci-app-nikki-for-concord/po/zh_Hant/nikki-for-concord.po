@@ -1234,3 +1234,6 @@ msgstr "重新產生 CA 憑證會使所有信任目前憑證的用戶端失效�
 
 msgid "Failed to generate the CA certificate."
 msgstr "產生 CA 憑證失敗。"
+
+msgid "Loaded Loon Modules"
+msgstr "已載入 Loon 模組"
