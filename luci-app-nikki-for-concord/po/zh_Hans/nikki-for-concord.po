@@ -1270,3 +1270,12 @@ msgstr "Loon 插件 URL（.lpx/.plugin）："
 
 msgid "Failed to import the Loon module."
 msgstr "导入 Loon 模块失败。"
+
+msgid "Import"
+msgstr "导入"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Please enter a URL."
+msgstr "请输入 URL。"

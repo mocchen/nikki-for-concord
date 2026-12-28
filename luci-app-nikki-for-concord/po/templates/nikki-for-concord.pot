@@ -1212,3 +1212,12 @@ msgstr ""
 
 msgid "Failed to import the Loon module."
 msgstr ""
+
+msgid "Import"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Please enter a URL."
+msgstr ""

@@ -1258,3 +1258,12 @@ msgstr "Loon 外掛 URL（.lpx/.plugin）："
 
 msgid "Failed to import the Loon module."
 msgstr "匯入 Loon 模組失敗。"
+
+msgid "Import"
+msgstr "匯入"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Please enter a URL."
+msgstr "請輸入 URL。"

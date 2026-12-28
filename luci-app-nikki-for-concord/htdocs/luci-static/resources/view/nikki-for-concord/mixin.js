@@ -1,6 +1,7 @@
 'use strict';
 'require form';
 'require view';
+'require ui';
 'require uci';
 'require fs';
 'require network';
@@ -590,24 +591,65 @@ return view.extend({
 
         so = ss.option(form.Value, 'path', _('Module File'));
         so.rmempty = false;
-        so.placeholder = 'loon-test/NeteaseMusicAdBlock.lpx';
+        so.placeholder = 'modules/example.plugin';
 
         o = s.taboption('mitm', form.Button, '_mitm_import_module');
         o.inputstyle = 'action';
         o.inputtitle = _('Import Loon Module from URL');
         o.onclick = function () {
-            const url = window.prompt(_('Loon plugin URL (.lpx/.plugin):'));
-            if (!url) {
-                return Promise.resolve();
-            }
-            return nikki.importMitmModule(url).then(function (result) {
-                if (result && result.success) {
-                    return nikki.restart().then(function () {
-                        window.location.reload();
-                    });
-                }
-                window.alert((result && result.error) || _('Failed to import the Loon module.'));
+            const input = E('input', {
+                'id': 'mitm-import-url',
+                'type': 'text',
+                'class': 'cbi-input-text',
+                'style': 'width: 100%; box-sizing: border-box;',
+                'placeholder': 'https://example.com/module.plugin'
             });
+            const error = E('p', { 'style': 'color: #c00; margin: .4em 0 0; min-height: 1em;' }, '');
+            let busy = false;
+            const submit = function () {
+                if (busy) {
+                    return;
+                }
+                const url = input.value.trim();
+                if (!url) {
+                    error.textContent = _('Please enter a URL.');
+                    input.focus();
+                    return;
+                }
+                busy = true;
+                error.textContent = '';
+                nikki.importMitmModule(url).then(function (result) {
+                    if (result && result.success) {
+                        ui.hideModal();
+                        return nikki.restart().then(function () {
+                            window.location.reload();
+                        });
+                    }
+                    busy = false;
+                    error.textContent = (result && result.error) || _('Failed to import the Loon module.');
+                }).catch(function (err) {
+                    busy = false;
+                    error.textContent = String(err);
+                });
+            };
+            ui.showModal(_('Import Loon Module from URL'), [
+                E('label', { 'for': 'mitm-import-url' }, _('Loon plugin URL (.lpx/.plugin):')),
+                input,
+                error,
+                E('div', { 'class': 'right', 'style': 'margin-top: 1em;' }, [
+                    E('button', { 'class': 'btn cbi-button cbi-button-positive important', 'click': submit }, _('Import')),
+                    ' ',
+                    E('button', { 'class': 'btn cbi-button', 'click': function () { ui.hideModal(); } }, _('Cancel'))
+                ])
+            ]);
+            input.focus();
+            input.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Enter') {
+                    ev.preventDefault();
+                    submit();
+                }
+            });
+            return false;
         };
 
         o = s.taboption('mitm', form.DynamicList, 'mitm_hostnames', _('MITM Hostnames'));
