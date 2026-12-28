@@ -13,10 +13,12 @@ return view.extend({
         return Promise.all([
             uci.load('nikki-for-concord'),
             network.getNetworks(),
+            L.resolveDefault(nikki.mitmCa(), {}),
         ]);
     },
     render: function (data) {
         const networks = data[1];
+        const mitmCa = data[2] || {};
 
         let m, s, o, so;
 
@@ -563,6 +565,79 @@ return view.extend({
         o = s.taboption('mixin_script', form.Value, 'mixin_script_url', _('Remote Mixin Script URL'));
         o.placeholder = 'https://example.com/mixin.js';
         o.rmempty = true;
+
+        s.tab('mitm', _('MITM Config'));
+
+        o = s.taboption('mitm', form.Flag, 'mitm_enable', _('Enable'));
+        o.rmempty = false;
+
+        o = s.taboption('mitm', form.DynamicList, 'mitm_hostnames', _('MITM Hostnames'));
+        o.placeholder = 'example.com';
+        o.depends('mitm_enable', '1');
+
+        o = s.taboption('mitm', form.Flag, 'mitm_decrypt_tls', _('Decrypt TLS'));
+        o.default = '1';
+        o.rmempty = false;
+        o.depends('mitm_enable', '1');
+
+        o = s.taboption('mitm', form.Flag, 'mitm_auto_quic_block', _('Block QUIC'));
+        o.default = '1';
+        o.rmempty = false;
+        o.depends('mitm_enable', '1');
+
+        o = s.taboption('mitm', form.Flag, 'mitm_h2', _('HTTP/2 to Clients'));
+        o.rmempty = false;
+        o.depends('mitm_enable', '1');
+
+        o = s.taboption('mitm', form.DynamicList, 'mitm_url_rewrite', _('URL Rewrite'));
+        o.depends('mitm_enable', '1');
+
+        o = s.taboption('mitm', form.DynamicList, 'mitm_header_rewrite', _('Header Rewrite'));
+        o.depends('mitm_enable', '1');
+
+        o = s.taboption('mitm', form.DynamicList, 'mitm_body_rewrite', _('Body Rewrite'));
+        o.depends('mitm_enable', '1');
+
+        o = s.taboption('mitm', form.DynamicList, 'mitm_map_local', _('Map Local'));
+        o.depends('mitm_enable', '1');
+
+        o = s.taboption('mitm', form.DynamicList, 'mitm_request_body_mock', _('Request Body Mock'));
+        o.depends('mitm_enable', '1');
+
+        o = s.taboption('mitm', form.DynamicList, 'mitm_script', _('Script'));
+        o.depends('mitm_enable', '1');
+
+        o = s.taboption('mitm', form.DummyValue, '_mitm_ca', _('CA Certificate'));
+        o.cfgvalue = function () {
+            if (!mitmCa.exists) {
+                return _('Not generated');
+            }
+            return `${mitmCa.fingerprint ?? ''} ${mitmCa.not_after ?? ''}`.trim();
+        };
+
+        o = s.taboption('mitm', form.Button, '_mitm_download_ca');
+        o.inputstyle = 'action';
+        o.inputtitle = _('Download CA Certificate');
+        o.onclick = function () {
+            window.open('/nikki-mitm-ca.crt', '_blank');
+        };
+
+        o = s.taboption('mitm', form.Button, '_mitm_generate_ca');
+        o.inputstyle = 'negative';
+        o.inputtitle = mitmCa.exists ? _('Regenerate CA Certificate') : _('Generate CA Certificate');
+        o.onclick = function () {
+            if (mitmCa.exists && !window.confirm(_('Regenerating the CA invalidates all client devices that trust the current certificate. Continue?'))) {
+                return Promise.resolve();
+            }
+            return nikki.generateMitmCa(!!mitmCa.exists).then(function (result) {
+                if (result && result.success) {
+                    return nikki.restart().then(function () {
+                        window.location.reload();
+                    });
+                }
+                window.alert((result && result.error) || _('Failed to generate the CA certificate.'));
+            });
+        };
 
         return m.render();
     }

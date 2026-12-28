@@ -1134,3 +1134,57 @@ msgstr ""
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:128
 msgid "procd Config"
 msgstr ""
+
+msgid "MITM Config"
+msgstr ""
+
+msgid "MITM Hostnames"
+msgstr ""
+
+msgid "Decrypt TLS"
+msgstr ""
+
+msgid "Block QUIC"
+msgstr ""
+
+msgid "HTTP/2 to Clients"
+msgstr ""
+
+msgid "URL Rewrite"
+msgstr ""
+
+msgid "Header Rewrite"
+msgstr ""
+
+msgid "Body Rewrite"
+msgstr ""
+
+msgid "Map Local"
+msgstr ""
+
+msgid "Request Body Mock"
+msgstr ""
+
+msgid "Script"
+msgstr ""
+
+msgid "CA Certificate"
+msgstr ""
+
+msgid "Not generated"
+msgstr ""
+
+msgid "Download CA Certificate"
+msgstr ""
+
+msgid "Generate CA Certificate"
+msgstr ""
+
+msgid "Regenerate CA Certificate"
+msgstr ""
+
+msgid "Regenerating the CA invalidates all client devices that trust the current certificate. Continue?"
+msgstr ""
+
+msgid "Failed to generate the CA certificate."
+msgstr ""

@@ -1192,3 +1192,57 @@ msgstr "请到编辑器页面编辑混入脚本文件"
 
 msgid "Requires OpenWrt 25.12 or newer and the quickjs package."
 msgstr "需要 OpenWrt 25.12 或更新版本以及 quickjs 软件包。"
+
+msgid "MITM Config"
+msgstr "MITM 配置"
+
+msgid "MITM Hostnames"
+msgstr "MITM 主机名"
+
+msgid "Decrypt TLS"
+msgstr "解密 TLS"
+
+msgid "Block QUIC"
+msgstr "阻断 QUIC"
+
+msgid "HTTP/2 to Clients"
+msgstr "向客户端提供 HTTP/2"
+
+msgid "URL Rewrite"
+msgstr "URL 重写"
+
+msgid "Header Rewrite"
+msgstr "头部重写"
+
+msgid "Body Rewrite"
+msgstr "正文重写"
+
+msgid "Map Local"
+msgstr "本地映射"
+
+msgid "Request Body Mock"
+msgstr "请求正文模拟"
+
+msgid "Script"
+msgstr "脚本"
+
+msgid "CA Certificate"
+msgstr "CA 证书"
+
+msgid "Not generated"
+msgstr "未生成"
+
+msgid "Download CA Certificate"
+msgstr "下载 CA 证书"
+
+msgid "Generate CA Certificate"
+msgstr "生成 CA 证书"
+
+msgid "Regenerate CA Certificate"
+msgstr "重新生成 CA 证书"
+
+msgid "Regenerating the CA invalidates all client devices that trust the current certificate. Continue?"
+msgstr "重新生成 CA 证书会使所有信任当前证书的客户端失效，是否继续？"
+
+msgid "Failed to generate the CA certificate."
+msgstr "生成 CA 证书失败。"

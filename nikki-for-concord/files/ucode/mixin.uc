@@ -140,6 +140,36 @@ if (uci_bool(uci.get('nikki-for-concord', 'mixin', 'sniffer_sniff'))) {
 	});
 }
 
+config['mitm'] = {};
+config['mitm']['enable'] = uci_bool(uci.get('nikki-for-concord', 'mixin', 'mitm_enable'));
+const mitm_decrypt_tls = uci.get('nikki-for-concord', 'mixin', 'mitm_decrypt_tls');
+config['mitm']['decrypt-tls'] = mitm_decrypt_tls == null ? true : uci_bool(mitm_decrypt_tls);
+const mitm_auto_quic_block = uci.get('nikki-for-concord', 'mixin', 'mitm_auto_quic_block');
+if (mitm_auto_quic_block != null) {
+	config['mitm']['auto-quic-block'] = uci_bool(mitm_auto_quic_block);
+}
+const mitm_h2 = uci.get('nikki-for-concord', 'mixin', 'mitm_h2');
+if (mitm_h2 != null) {
+	config['mitm']['h2'] = uci_bool(mitm_h2);
+}
+if (uci_bool(uci.get('nikki-for-concord', 'mixin', 'mitm_enable'))) {
+	const mitm_lists = {
+		mitm_hostnames: 'hostname',
+		mitm_url_rewrite: 'url-rewrite',
+		mitm_header_rewrite: 'header-rewrite',
+		mitm_body_rewrite: 'body-rewrite',
+		mitm_map_local: 'map-local',
+		mitm_request_body_mock: 'request-body-mock',
+		mitm_script: 'script',
+	};
+	for (let key in mitm_lists) {
+		const values = uci_array(uci.get('nikki-for-concord', 'mixin', key));
+		if (length(values) > 0) {
+			config['mitm'][mitm_lists[key]] = values;
+		}
+	}
+}
+
 config['profile'] = {};
 config['profile']['store-selected'] = uci_bool(uci.get('nikki-for-concord', 'mixin', 'selection_cache'));
 config['profile']['store-fake-ip'] = uci_bool(uci.get('nikki-for-concord', 'mixin', 'fake_ip_cache'));

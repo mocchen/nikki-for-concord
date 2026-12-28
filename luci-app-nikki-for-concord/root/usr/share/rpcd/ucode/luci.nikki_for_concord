@@ -2,8 +2,44 @@
 
 'use strict';
 
-import { access, popen, writefile } from 'fs';
+import { access, popen, readfile, writefile } from 'fs';
+import { cursor } from 'uci';
 import { get_users, get_groups, get_cgroups, load_profile, shellquote } from '/etc/nikki-for-concord/ucode/include.uc';
+
+function mitm_paths() {
+	const uci = cursor();
+	const core_home = uci.get('nikki-for-concord', 'config', 'core_home') || '/etc/nikki-for-concord/run';
+	const dir = `${core_home}/mitm`;
+	return { dir: dir, cert: `${dir}/ca.crt`, key: `${dir}/ca.key` };
+}
+
+function mitm_ca_info() {
+	const paths = mitm_paths();
+	let result = { exists: false };
+	if (!access(paths.cert, 'r') || !access(paths.key, 'r')) {
+		return result;
+	}
+	result.exists = true;
+	result.pem = readfile(paths.cert);
+	const process = popen(`openssl x509 -in ${shellquote(paths.cert)} -noout -fingerprint -sha256 -subject -dates 2>/dev/null`);
+	if (process) {
+		const lines = split(process.read('all') || '', '\n');
+		process.close();
+		for (let line in lines) {
+			line = trim(line);
+			if (index(line, 'sha256 Fingerprint=') == 0) {
+				result.fingerprint = substr(line, 19);
+			} else if (index(line, 'subject=') == 0) {
+				result.subject = substr(line, 8);
+			} else if (index(line, 'notBefore=') == 0) {
+				result.not_before = substr(line, 10);
+			} else if (index(line, 'notAfter=') == 0) {
+				result.not_after = substr(line, 9);
+			}
+		}
+	}
+	return result;
+}
 
 const methods = {
 	version: {
@@ -126,6 +162,41 @@ const methods = {
 		call: function() {
 			const success = system('/etc/nikki-for-concord/scripts/debug.sh > /var/log/nikki-for-concord/debug.log') == 0;
 			return { success: success };
+		}
+	},
+	mitm_ca: {
+		call: function() {
+			return mitm_ca_info();
+		}
+	},
+	mitm_generate_ca: {
+		args: { force: false },
+		call: function(req) {
+			const paths = mitm_paths();
+			const force = req.args?.force == true || req.args?.force == '1' || req.args?.force == 1;
+			if ((access(paths.cert, 'r') || access(paths.key, 'r')) && !force) {
+				return { success: false, error: 'CA certificate already exists' };
+			}
+			if (system(['mkdir', '-p', paths.dir]) != 0) {
+				return { success: false, error: 'failed to create the MITM directory' };
+			}
+			system(['chmod', '700', paths.dir]);
+			const exit_code = system([
+				'openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-sha256', '-days', '3650',
+				'-keyout', paths.key, '-out', paths.cert,
+				'-subj', '/CN=Nikki for Concord MITM CA/O=Nikki for Concord',
+				'-addext', 'basicConstraints=critical,CA:TRUE',
+				'-addext', 'keyUsage=critical,keyCertSign,cRLSign',
+				'-addext', 'subjectKeyIdentifier=hash'
+			]);
+			if (exit_code != 0) {
+				return { success: false, error: `openssl exited with status ${exit_code}` };
+			}
+			system(['chmod', '600', paths.key]);
+			system(['chmod', '644', paths.cert]);
+			system(['cp', paths.cert, '/www/nikki-mitm-ca.crt']);
+			system(['chmod', '644', '/www/nikki-mitm-ca.crt']);
+			return { success: true };
 		}
 	}
 };

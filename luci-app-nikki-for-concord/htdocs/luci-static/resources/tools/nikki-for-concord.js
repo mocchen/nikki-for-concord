@@ -69,6 +69,19 @@ const callNikkiDebug = rpc.declare({
     expect: { '': {} }
 });
 
+const callNikkiMitmCa = rpc.declare({
+    object: 'luci.nikki_for_concord',
+    method: 'mitm_ca',
+    expect: { '': {} }
+});
+
+const callNikkiGenerateMitmCa = rpc.declare({
+    object: 'luci.nikki_for_concord',
+    method: 'mitm_generate_ca',
+    params: ['force'],
+    expect: { '': {} }
+});
+
 const homeDir = '/etc/nikki-for-concord';
 const dashboardPath = '/ui/';
 const profilesDir = `${homeDir}/profiles`;
@@ -210,5 +223,13 @@ return baseclass.extend({
 
     debug: function () {
         return callNikkiDebug();
+    },
+
+    mitmCa: function () {
+        return callNikkiMitmCa();
+    },
+
+    generateMitmCa: function (force) {
+        return callNikkiGenerateMitmCa(force);
     },
 })
