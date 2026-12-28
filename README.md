@@ -201,6 +201,20 @@ JS 混入脚本需要 OpenWrt 25.12 或更新版本和 `quickjs` 包（25.12 包
 
 原来的 YAML `mixin.yaml`（**Mixin File Content**）仍可继续使用；脚本在它之后执行，两者可以同时启用。如果脚本执行失败，服务不会启动，错误会写入核心日志。
 
+## MITM 去广告与请求改写
+
+**Mixin Option -> MITM 配置** 可以配置 Concord 的 MITM 引擎。启用后，匹配 **MITM 主机名** 的 HTTPS 流量会由 Concord 使用本机 CA 动态签发证书并解密，然后按配置执行 URL、请求头、正文改写，或返回本地映射、模拟请求正文、运行脚本。
+
+- **MITM 主机名**：只填需要解密的域名，支持 `example.com`、`*.example.com`，可带端口。不要把所有域名都加进去。
+- **解密 TLS / 阻断 QUIC / 向客户端提供 HTTP/2**：HTTPS 去广告一般保持解密 TLS 和阻断 QUIC 开启；HTTP/2 默认关闭。
+- **URL 重写 / 头部重写 / 正文重写 / 本地映射 / 请求正文模拟**：按 Concord 的 rewrite 语法填写。**脚本** 中填写形如 `name = type=http-response,pattern=...,script-path=...,requires-body=true` 的脚本项，脚本文件放在 `<core_home>/mitm/resources/`。
+- **CA 证书**：显示证书指纹和有效期。**下载 CA 证书** 使用 `http://<路由器地址>/nikki-mitm-ca.crt`，也可以重新生成。CA 文件位于 `<core_home>/mitm/ca.crt` 和 `ca.key`；`core_home` 默认是 `/etc/nikki-for-concord/run`，可在 `nikki-for-concord.config.core_home` 中修改。**重新生成 CA 后，所有已信任旧 CA 的客户端都必须重新安装并信任新证书。**
+- **Loon 模块**：可以直接管理 Loon / Surge 模块。点 **添加** 填写模块名和相对路径（相对 `<core_home>/mitm/`）；点 **从 URL 导入 Loon 模块** 会下载 `.lpx` / `.plugin` 到 `<core_home>/mitm/modules/` 并自动创建记录。启用、编辑、拖动排序、删除后点 **保存并应用** 生效。删除模块并应用后，不再被引用的模块文件会自动清理；停用模块不会删除文件。模块里的 `[Rule]`、`[Rewrite]`、`[Script]`、`[MITM]` 按 Concord 的模块读取规则生效，无法识别的行会在核心日志中给出 warning。**模块文件** 只接受相对路径，不能直接填 URL；远程导入请用「从 URL 导入 Loon 模块」按钮。
+
+**客户端必须完全信任 CA（重要）**：只下载或安装证书是不够的。客户端无法完全信任本机 CA 时，TLS 握手会拒绝 Concord 签发的证书，核心日志会出现 `refused the certificate for ...`；此时该客户端的 **MITM 解密、改写和脚本都不会生效**，对应连接也会失败，可能表现为 App 无法加载内容。iOS 安装描述文件后，还必须在 **设置 -> 通用 -> 关于本机 -> 证书信任设置** 中打开完全信任；Android 7.0+ 的 App 默认不信任用户安装的 CA（除非应用自己允许），多数 App 因此无法在该设备上使用 MITM。客户端做了证书固定（pinning）时同样无法解密。遇到这种情况应停用相关模块，或只使用不依赖 MITM 的域名拦截规则。
+
+**国内流量**：如果开启了 **代理配置 -> 绕过 -> 绕过中国大陆 IP / 绕过中国大陆 IP6**，命中的国内 IP 流量会在 nftables 层直接绕过 Concord，不会进入 MITM。要改写国内 App 的请求，需要关闭这两个绕过选项；关闭后流量仍由规则决定直连或代理，只是会先经过 Concord。
+
 ## 订阅更新
 
 在 **Profile** 页面点击订阅的 **Update** 并更新成功后，如果该订阅是当前使用的 Profile 且服务已经启用，Nikki 会自动重启服务，让新配置立即生效。更新其他未使用的订阅只会更新文件，不会重启当前服务。

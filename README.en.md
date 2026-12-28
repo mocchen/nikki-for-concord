@@ -201,6 +201,20 @@ The returned configuration is written as given: it does not pass through Concord
 
 The original YAML `mixin.yaml` (**Mixin File Content**) still works; the script runs after it, and both can be enabled together. If the script fails, the service does not start and the error is written to the core log.
 
+## MITM ad blocking and request rewriting
+
+**Mixin Option -> MITM Config** configures Concord's MITM engine. When enabled, HTTPS traffic matching **MITM Hostnames** is decrypted with certificates signed on the fly by the local CA, so URL, request-header and body rewrites, Map Local, Request Body Mock and scripts can apply.
+
+- **MITM Hostnames**: list only the domains that need decryption. `example.com`, `*.example.com` and entries with a port are accepted. Do not put every domain in the list.
+- **Decrypt TLS / Block QUIC / HTTP/2 to Clients**: for HTTPS ad blocking keep Decrypt TLS and Block QUIC on; HTTP/2 to Clients is off by default.
+- **URL Rewrite / Header Rewrite / Body Rewrite / Map Local / Request Body Mock**: use Concord's rewrite syntax. **Script** takes entries such as `name = type=http-response,pattern=...,script-path=...,requires-body=true`; script files live in `<core_home>/mitm/resources/`.
+- **CA Certificate**: shows the fingerprint and validity dates. **Download CA Certificate** serves `http://<router-address>/nikki-mitm-ca.crt`; the certificate can also be regenerated. The CA files are `<core_home>/mitm/ca.crt` and `ca.key`. `core_home` defaults to `/etc/nikki-for-concord/run` and is set by `nikki-for-concord.config.core_home`. **After regenerating the CA, every client that trusted the old CA must install and trust the new certificate again.**
+- **Loon Modules**: manage Loon / Surge modules directly. **Add** takes a module name and a path relative to `<core_home>/mitm/`. **Import Loon Module from URL** downloads a `.lpx` / `.plugin` into `<core_home>/mitm/modules/` and creates the record. Enable, edit, reorder or delete a row and click **Save & Apply**. After a module is deleted and the configuration is applied, files that are no longer referenced are removed; disabling a module keeps its file. The module's `[Rule]`, `[Rewrite]`, `[Script]` and `[MITM]` sections are read by Concord's module reader; unsupported lines are reported as warnings in the core log. **Module File** accepts only a relative path, not a URL; use **Import Loon Module from URL** for remote imports.
+
+**The client must fully trust the CA (important)**: downloading or installing the certificate alone is not enough. If a client does not fully trust the local CA, it rejects the certificate Concord signs during the TLS handshake and the core log shows `refused the certificate for ...`. In that case **MITM decryption, rewrites and scripts do not take effect for that client**, and the connection fails, which can look like an app that cannot load content. On iOS the downloaded profile must also be trusted under **Settings -> General -> About -> Certificate Trust Settings**. On Android 7.0+ apps do not trust user-installed CAs by default (unless the app opts in), so most apps cannot use MITM on that device. Certificate pinning also prevents decryption. In these cases disable the affected modules, or use only domain-blocking rules that do not depend on MITM.
+
+**Mainland China traffic**: when **Proxy Config -> Bypass -> Bypass China Mainland IP / Bypass China Mainland IP6** is enabled, matching domestic IP traffic bypasses Concord at the nftables layer and never reaches MITM. Turn both bypass options off to rewrite requests from domestic apps. Traffic is still routed DIRECT or through a proxy by the normal rules; it merely passes through Concord first.
+
 ## Subscription updates
 
 After a successful subscription **Update** on the **Profile** page, if that subscription is the currently active Profile and the service is enabled, Nikki restarts the service automatically so the new configuration takes effect. Updating an unused subscription only updates its file and does not restart the current service.
