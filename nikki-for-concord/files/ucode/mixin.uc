@@ -4,6 +4,7 @@
 
 import { cursor } from 'uci';
 import { connect } from 'ubus';
+import { readfile, unlink, writefile } from 'fs';
 import { uci_bool, uci_int, uci_array, trim_all } from '/etc/nikki-for-concord/ucode/include.uc';
 
 const uci = cursor();
@@ -152,6 +153,38 @@ const mitm_h2 = uci.get('nikki-for-concord', 'mixin', 'mitm_h2');
 if (mitm_h2 != null) {
 	config['mitm']['h2'] = uci_bool(mitm_h2);
 }
+const mitm_modules = [];
+const mitm_module_paths = [];
+uci.foreach('nikki-for-concord', 'mitm_module', (section) => {
+	if (!section.path) {
+		return;
+	}
+	if (index(mitm_module_paths, section.path) < 0) {
+		push(mitm_module_paths, section.path);
+	}
+	if (!uci_bool(section.enabled) || !section.name) {
+		return;
+	}
+	push(mitm_modules, {
+		name: section.name,
+		path: section.path,
+		enabled: true,
+	});
+});
+
+const mitm_module_state = '/etc/nikki-for-concord/mitm-module-paths';
+const previous_paths = readfile(mitm_module_state);
+if (previous_paths) {
+	const mitm_core_home = uci.get('nikki-for-concord', 'config', 'core_home') || '/etc/nikki-for-concord/run';
+	for (let path in split(previous_paths, '\n')) {
+		if (path == '' || index(mitm_module_paths, path) >= 0 || substr(path, 0, 1) == '/' || index(path, '..') >= 0) {
+			continue;
+		}
+		unlink(`${mitm_core_home}/mitm/${path}`);
+	}
+}
+writefile(mitm_module_state, join('\n', mitm_module_paths));
+
 if (uci_bool(uci.get('nikki-for-concord', 'mixin', 'mitm_enable'))) {
 	const mitm_lists = {
 		mitm_hostnames: 'hostname',
@@ -168,17 +201,6 @@ if (uci_bool(uci.get('nikki-for-concord', 'mixin', 'mitm_enable'))) {
 			config['mitm'][mitm_lists[key]] = values;
 		}
 	}
-	const mitm_modules = [];
-	uci.foreach('nikki-for-concord', 'mitm_module', (section) => {
-		if (!uci_bool(section.enabled) || !section.name || !section.path) {
-			return;
-		}
-		push(mitm_modules, {
-			name: section.name,
-			path: section.path,
-			enabled: true,
-		});
-	});
 	if (length(mitm_modules) > 0) {
 		config['mitm']['modules'] = mitm_modules;
 	}
