@@ -1249,3 +1249,24 @@ msgstr "生成 CA 证书失败。"
 
 msgid "Loaded Loon Modules"
 msgstr "已加载 Loon 模块"
+
+msgid "Loon Modules"
+msgstr "Loon 模块"
+
+msgid "Edit Loon Module"
+msgstr "编辑 Loon 模块"
+
+msgid "Module Name"
+msgstr "模块名称"
+
+msgid "Module File"
+msgstr "模块文件"
+
+msgid "Import Loon Module from URL"
+msgstr "从 URL 导入 Loon 模块"
+
+msgid "Loon plugin URL (.lpx/.plugin):"
+msgstr "Loon 插件 URL（.lpx/.plugin）："
+
+msgid "Failed to import the Loon module."
+msgstr "导入 Loon 模块失败。"

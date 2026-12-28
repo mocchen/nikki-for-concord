@@ -1191,3 +1191,24 @@ msgstr ""
 
 msgid "Loaded Loon Modules"
 msgstr ""
+
+msgid "Loon Modules"
+msgstr ""
+
+msgid "Edit Loon Module"
+msgstr ""
+
+msgid "Module Name"
+msgstr ""
+
+msgid "Module File"
+msgstr ""
+
+msgid "Import Loon Module from URL"
+msgstr ""
+
+msgid "Loon plugin URL (.lpx/.plugin):"
+msgstr ""
+
+msgid "Failed to import the Loon module."
+msgstr ""

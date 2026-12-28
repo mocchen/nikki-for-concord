@@ -82,9 +82,10 @@ const callNikkiGenerateMitmCa = rpc.declare({
     expect: { '': {} }
 });
 
-const callNikkiMitmModules = rpc.declare({
+const callNikkiImportMitmModule = rpc.declare({
     object: 'luci.nikki_for_concord',
-    method: 'mitm_modules',
+    method: 'mitm_import_module',
+    params: ['url'],
     expect: { '': {} }
 });
 
@@ -239,7 +240,7 @@ return baseclass.extend({
         return callNikkiGenerateMitmCa(force);
     },
 
-    mitmModules: function () {
-        return callNikkiMitmModules();
+    importMitmModule: function (url) {
+        return callNikkiImportMitmModule(url);
     },
 })

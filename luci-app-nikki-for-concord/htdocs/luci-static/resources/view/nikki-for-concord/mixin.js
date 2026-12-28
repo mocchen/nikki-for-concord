@@ -14,15 +14,13 @@ return view.extend({
             uci.load('nikki-for-concord'),
             network.getNetworks(),
             L.resolveDefault(nikki.mitmCa(), {}),
-            L.resolveDefault(nikki.mitmModules(), { modules: [] }),
         ]);
     },
     render: function (data) {
         const networks = data[1];
         const mitmCa = data[2] || {};
-        const mitmModules = (data[3] && data[3].modules) || [];
 
-        let m, s, o, so;
+        let m, s, o, so, ss;
 
         m = new form.Map('nikki-for-concord');
 
@@ -573,14 +571,43 @@ return view.extend({
         o = s.taboption('mitm', form.Flag, 'mitm_enable', _('Enable'));
         o.rmempty = false;
 
-        o = s.taboption('mitm', form.DummyValue, '_mitm_modules', _('Loaded Loon Modules'));
-        o.cfgvalue = function () {
-            if (mitmModules.length === 0) {
-                return '—';
+        o = s.taboption('mitm', form.SectionValue, '_mitm_modules', form.GridSection, 'mitm_module', _('Loon Modules'));
+        ss = o.subsection;
+        ss.addremove = true;
+        ss.anonymous = true;
+        ss.sortable = true;
+        ss.rowcolors = true;
+        ss.nodescriptions = true;
+        ss.modaltitle = _('Edit Loon Module');
+
+        so = ss.option(form.Flag, 'enabled', _('Enable'));
+        so.default = '1';
+        so.rmempty = false;
+
+        so = ss.option(form.Value, 'name', _('Module Name'));
+        so.rmempty = false;
+        so.placeholder = 'netease';
+
+        so = ss.option(form.Value, 'path', _('Module File'));
+        so.rmempty = false;
+        so.placeholder = 'loon-test/NeteaseMusicAdBlock.lpx';
+
+        o = s.taboption('mitm', form.Button, '_mitm_import_module');
+        o.inputstyle = 'action';
+        o.inputtitle = _('Import Loon Module from URL');
+        o.onclick = function () {
+            const url = window.prompt(_('Loon plugin URL (.lpx/.plugin):'));
+            if (!url) {
+                return Promise.resolve();
             }
-            return mitmModules.map(function (module) {
-                return module.name + (module.path ? ` (${module.path})` : '');
-            }).join('; ');
+            return nikki.importMitmModule(url).then(function (result) {
+                if (result && result.success) {
+                    return nikki.restart().then(function () {
+                        window.location.reload();
+                    });
+                }
+                window.alert((result && result.error) || _('Failed to import the Loon module.'));
+            });
         };
 
         o = s.taboption('mitm', form.DynamicList, 'mitm_hostnames', _('MITM Hostnames'));

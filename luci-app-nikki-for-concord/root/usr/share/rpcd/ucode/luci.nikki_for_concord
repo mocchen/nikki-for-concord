@@ -169,17 +169,82 @@ const methods = {
 			return mitm_ca_info();
 		}
 	},
-	mitm_modules: {
-		call: function() {
-			const profile = load_profile();
-			const modules = profile?.mitm?.modules ?? [];
-			return {
-				modules: map(modules, (module) => ({
-					name: module.name ?? '',
-					path: module.path ?? '',
-					enabled: module.enabled != false
-				}))
-			};
+	mitm_import_module: {
+		args: { url: '' },
+		call: function(req) {
+			const url = trim(req.args?.url ?? '');
+			if (length(url) < 12 || index(url, ' ') >= 0
+				|| (substr(url, 0, 7) != 'http://' && substr(url, 0, 8) != 'https://')) {
+				return { success: false, error: 'invalid URL' };
+			}
+			const paths = mitm_paths();
+			const dir = `${paths.dir}/modules`;
+			if (system(['mkdir', '-p', dir]) != 0) {
+				return { success: false, error: 'failed to create the module directory' };
+			}
+			system(['chmod', '755', dir]);
+			let file = url;
+			let at = index(file, '?');
+			if (at >= 0) file = substr(file, 0, at);
+			at = index(file, '#');
+			if (at >= 0) file = substr(file, 0, at);
+			let parts = split(file, '/');
+			file = replace(parts[length(parts) - 1] ?? '', /[^A-Za-z0-9._-]/g, '_');
+			if (file == '' || file == '.' || file == '..') {
+				file = `module-${time()}.lpx`;
+			}
+			const relpath = `modules/${file}`;
+			const dest = `${paths.dir}/${relpath}`;
+			const tmp = `${paths.dir}/modules/.${file}.tmp`;
+			const uci = cursor();
+			let duplicate = false;
+			uci.foreach('nikki-for-concord', 'mitm_module', (section) => {
+				if (section.path == relpath) duplicate = true;
+			});
+			if (duplicate) {
+				return { success: false, error: 'this Loon module is already imported' };
+			}
+			const rc = system(['curl', '-fsSL', '--max-time', '60', '-o', tmp, url]);
+			if (rc != 0) {
+				system(['rm', '-f', tmp]);
+				return { success: false, error: `download failed (${rc})` };
+			}
+			if (system(['mv', '-f', tmp, dest]) != 0) {
+				system(['rm', '-f', tmp]);
+				return { success: false, error: 'failed to store the module file' };
+			}
+			system(['chmod', '644', dest]);
+			let modname = replace(file, /\.(lpx|plugin|sgmodule|js|txt)$/i, '');
+			if (modname == '') modname = `module-${time()}`;
+			let unique = modname;
+			let suffix = 2;
+			let conflict = true;
+			while (conflict) {
+				conflict = false;
+				uci.foreach('nikki-for-concord', 'mitm_module', (section) => {
+					if (section.name == unique) conflict = true;
+				});
+				if (conflict) {
+					unique = `${modname}-${suffix}`;
+					suffix++;
+				}
+			}
+			const process = popen('uci -q add nikki-for-concord mitm_module');
+			let sid = '';
+			if (process) {
+				sid = trim(process.read('all') ?? '');
+				process.close();
+			}
+			if (sid == '') {
+				return { success: false, error: 'failed to add the UCI section' };
+			}
+			system(['uci', 'set', `nikki-for-concord.${sid}.enabled=1`]);
+			system(['uci', 'set', `nikki-for-concord.${sid}.name=${unique}`]);
+			system(['uci', 'set', `nikki-for-concord.${sid}.path=${relpath}`]);
+			if (system(['uci', 'commit', 'nikki-for-concord']) != 0) {
+				return { success: false, error: 'failed to commit the UCI section' };
+			}
+			return { success: true, name: unique, path: relpath };
 		}
 	},
 	mitm_generate_ca: {

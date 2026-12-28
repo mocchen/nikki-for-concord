@@ -1237,3 +1237,24 @@ msgstr "產生 CA 憑證失敗。"
 
 msgid "Loaded Loon Modules"
 msgstr "已載入 Loon 模組"
+
+msgid "Loon Modules"
+msgstr "Loon 模組"
+
+msgid "Edit Loon Module"
+msgstr "編輯 Loon 模組"
+
+msgid "Module Name"
+msgstr "模組名稱"
+
+msgid "Module File"
+msgstr "模組檔案"
+
+msgid "Import Loon Module from URL"
+msgstr "從 URL 匯入 Loon 模組"
+
+msgid "Loon plugin URL (.lpx/.plugin):"
+msgstr "Loon 外掛 URL（.lpx/.plugin）："
+
+msgid "Failed to import the Loon module."
+msgstr "匯入 Loon 模組失敗。"

@@ -168,6 +168,20 @@ if (uci_bool(uci.get('nikki-for-concord', 'mixin', 'mitm_enable'))) {
 			config['mitm'][mitm_lists[key]] = values;
 		}
 	}
+	const mitm_modules = [];
+	uci.foreach('nikki-for-concord', 'mitm_module', (section) => {
+		if (!uci_bool(section.enabled) || !section.name || !section.path) {
+			return;
+		}
+		push(mitm_modules, {
+			name: section.name,
+			path: section.path,
+			enabled: true,
+		});
+	});
+	if (length(mitm_modules) > 0) {
+		config['mitm']['modules'] = mitm_modules;
+	}
 }
 
 config['profile'] = {};
