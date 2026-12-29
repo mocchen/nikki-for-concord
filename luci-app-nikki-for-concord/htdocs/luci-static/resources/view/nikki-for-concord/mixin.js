@@ -689,11 +689,15 @@ return view.extend({
         o.depends('mitm_enable', '1');
 
         o = s.taboption('mitm', form.DummyValue, '_mitm_ca', _('CA Certificate'));
+        o.rawhtml = true;
         o.cfgvalue = function () {
             if (!mitmCa.exists) {
                 return _('Not generated');
             }
-            return `${mitmCa.fingerprint ?? ''} ${mitmCa.not_after ?? ''}`.trim();
+            const escape = function (value) {
+                return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            };
+            return `<span style="display:inline-block;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word;font-family:monospace;">${escape(mitmCa.fingerprint)}</span><br>${escape(mitmCa.not_after)}`;
         };
 
         o = s.taboption('mitm', form.Button, '_mitm_download_ca');

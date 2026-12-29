@@ -1,6 +1,6 @@
 include $(TOPDIR)/rules.mk
 
-PKG_VERSION:=1.28.8
+PKG_VERSION:=1.28.9
 PKG_RELEASE:=1
 
 LUCI_TITLE:=LuCI Support for Nikki for Concord
